@@ -21,7 +21,7 @@
                     <input type="hidden" name="is_pasted" id="isPasted" value="0">
                     <div class="mb-3">
                         <label class="form-label fw-medium">Username or Email Address</label>
-                        <input type="text" name="identifier" id="identifierInput" class="form-control" placeholder="username or email" required autofocus>
+                        <input type="text" name="identifier" class="form-control" placeholder="username or email" required autofocus>
                     </div>
                     <div class="mb-4">
                         <label class="form-label fw-medium">Password</label>
@@ -30,18 +30,6 @@
                     <button type="submit" class="btn btn-primary w-100 py-2">
                         Continue to 2FA Verification <i class="bi bi-arrow-right ms-1"></i>
                     </button>
-                </form>
-
-                <hr class="my-4">
-                <form id="passkeyLoginForm" data-csrf="{{ csrf_token() }}">
-                    <div class="mb-2">
-                        <label class="form-label fw-medium" for="passkeyUsername">Passkey Sign-In (this browser)</label>
-                        <input type="text" id="passkeyUsername" class="form-control" placeholder="username" autocomplete="username">
-                    </div>
-                    <button type="submit" class="btn btn-outline-dark w-100">
-                        <i class="bi bi-fingerprint me-1"></i>Sign In with Passkey
-                    </button>
-                    <div id="passkeyStatus" class="form-text" aria-live="polite"></div>
                 </form>
 
                 <div class="ss-well p-3 small text-center mt-4">

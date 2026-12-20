@@ -36,11 +36,6 @@ def create_app(config_class=Config) -> Flask:
 
     @app.before_request
     def before_request_security_guard():
-        # 0. Reject oversized integer route parameters before they reach the database
-        for value in (request.view_args or {}).values():
-            if isinstance(value, int) and (value < 1 or value > 2147483647):
-                abort(404)
-
         # 1. Global IP rate limiting (Lab 4.8 Automated Fuzzing & Brute-Force Defense)
         if not app.config.get("TESTING", False) or app.config.get("ENFORCE_RATE_LIMIT_IN_TESTS", False):
             limit = app.config.get("GLOBAL_RATE_LIMIT_PER_MIN", 120)

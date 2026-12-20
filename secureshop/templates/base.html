@@ -71,7 +71,6 @@
                         {% endif %}
                         {% endif %}
 
-                        {% if current_user and current_user.role == 'admin' and config.get('ENABLE_DEMO_OUTBOX', False) %}
                         <li class="nav-item">
                             <a class="nav-link {% if request.endpoint == 'auth.mail_outbox' %}active{% endif %}"
                                href="{{ url_for('auth.mail_outbox') }}"
@@ -79,7 +78,6 @@
                                 <i class="bi bi-envelope-paper me-1"></i>Outbox
                             </a>
                         </li>
-                        {% endif %}
                     </ul>
 
                     <div class="d-flex flex-wrap align-items-center gap-2">
@@ -179,7 +177,6 @@
     </footer>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="{{ url_for('static', filename='js/passkey.js') }}"></script>
     {% block scripts %}{% endblock %}
 </body>
 </html>

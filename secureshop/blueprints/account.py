@@ -12,7 +12,6 @@ from secureshop.utils import (
     send_system_email,
     utcnow,
     validate_email_strict,
-    validate_password_strict,
 )
 
 account_bp = Blueprint("account", __name__, url_prefix="/account")
@@ -133,9 +132,8 @@ def change_password():
         flash("Your current password was entered incorrectly.", "danger")
         return redirect(url_for("account.profile")), 400
 
-    valid_pw, err_pw = validate_password_strict(new_password)
-    if not valid_pw:
-        flash(err_pw, "danger")
+    if len(new_password) < 8 or len(new_password) > 128:
+        flash("New password must be between 8 and 128 characters long.", "danger")
         return redirect(url_for("account.profile")), 400
 
     if new_password != confirm_password:
