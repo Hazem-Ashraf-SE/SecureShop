@@ -60,8 +60,11 @@ class User(db.Model):
 
     def set_password(self, password: str) -> None:
         """SR-7 / Lab 2.6: Salted, slow bcrypt hashing (cost factor 12)."""
+        password_bytes = password.encode("utf-8")
+        if len(password_bytes) > 72:
+            raise ValueError("Password must be at most 72 bytes long.")
         salt = bcrypt.gensalt(rounds=12)
-        self.password_hash = bcrypt.hashpw(password.encode("utf-8"), salt).decode("utf-8")
+        self.password_hash = bcrypt.hashpw(password_bytes, salt).decode("utf-8")
 
     def check_password(self, password: str) -> bool:
         """Verifies password using constant-time bcrypt check (with fallback for legacy hashes)."""

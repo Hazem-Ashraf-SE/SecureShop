@@ -65,6 +65,15 @@
                     <div class="mb-1">Secret Key: <code>{{ current_user.totp_secret }}</code></div>
                     <div>Current Live 6-Digit TOTP: <code>{{ current_totp }}</code></div>
                 </div>
+                <div class="ss-well p-3 small mt-3">
+                    <div class="fw-semibold mb-1"><i class="bi bi-fingerprint me-1" style="color: var(--ss-terracotta);"></i>Browser Passkey (Ed25519)</div>
+                    <p class="mb-2">Enroll this browser to sign in without a password. Your private key stays in this browser.</p>
+                    <button type="button" id="passkeyEnrollBtn" class="btn btn-outline-dark btn-sm w-100"
+                            data-csrf="{{ csrf_token() }}" data-username="{{ current_user.username }}">
+                        Enroll This Browser as Passkey
+                    </button>
+                    <div id="passkeyStatus" class="form-text mt-2" aria-live="polite"></div>
+                </div>
                 {% endif %}
             </div>
         </div>

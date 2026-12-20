@@ -27,9 +27,8 @@
                 </form>
 
                 <div class="ss-well p-3 mt-4 small">
-                    <div class="fw-semibold mb-1"><i class="bi bi-laptop me-1" style="color: var(--ss-terracotta);"></i>Local Testing &amp; Offline Demo Helper</div>
-                    <div class="mb-1">1. Check the <a href="{{ url_for('auth.mail_outbox') }}" target="_blank" class="fw-semibold">Outbox</a> tab for the 5-minute emailed OTP code.</div>
-                    <div>2. Or use your live 30s TOTP code (Secret: <code>{{ user.totp_secret }}</code> &rarr; Live TOTP: <code>{{ current_totp }}</code>).</div>
+                    <div class="fw-semibold mb-1"><i class="bi bi-shield-lock me-1" style="color: var(--ss-terracotta);"></i>Verification Code</div>
+                    <div>Enter the single-use code from your email or authenticator app. The emailed code expires after 5 minutes.</div>
                 </div>
             </div>
             <div class="card-footer text-center py-3 small">

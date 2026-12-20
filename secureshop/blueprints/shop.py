@@ -27,7 +27,12 @@ def catalogue():
     min_price_str = (request.args.get("min_price") or "").strip()
     max_price_str = (request.args.get("max_price") or "").strip()
     in_stock_only = request.args.get("in_stock") == "1"
-    page = max(1, request.args.get("page", 1, type=int) or 1)
+    try:
+        page = int((request.args.get("page") or "1").strip())
+    except (TypeError, ValueError):
+        page = 1
+    if page < 1 or page > 10000:
+        page = 1
     per_page = 6
 
     query = Product.query
@@ -44,17 +49,17 @@ def catalogue():
     if min_price_str:
         try:
             min_price = Decimal(min_price_str)
-            if min_price >= Decimal("0.00"):
+            if Decimal("0.00") <= min_price <= Decimal("999999999.99"):
                 query = query.filter(Product.price >= min_price)
-        except InvalidOperation:
+        except (InvalidOperation, OverflowError):
             pass
 
     if max_price_str:
         try:
             max_price = Decimal(max_price_str)
-            if max_price >= Decimal("0.00"):
+            if Decimal("0.00") <= max_price <= Decimal("999999999.99"):
                 query = query.filter(Product.price <= max_price)
-        except InvalidOperation:
+        except (InvalidOperation, OverflowError):
             pass
 
     if in_stock_only:
@@ -85,6 +90,8 @@ def catalogue():
 @shop_bp.route("/product/<int:product_id>", methods=["GET"])
 def product_detail(product_id: int):
     """FR-2.2 Product Detail View with full descriptions, specifications, price, stock, and Add to Cart."""
+    if product_id < 1 or product_id > 2147483647:
+        abort(404)
     product = db.get_or_404(Product, product_id)
     related_products = (
         Product.query.filter(Product.category == product.category, Product.id != product.id)

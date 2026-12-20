@@ -11,14 +11,17 @@ from secureshop.utils import (
     create_server_session,
     destroy_server_session,
     generate_totp_secret,
-    get_totp_token,
     hash_otp_code,
+    is_allowed_passkey_origin,
     log_security_event,
+    login_required,
     safe_redirect_target,
     send_system_email,
     update_trusted_keystroke_profile,
     utcnow,
+    validate_ed25519_public_key_pem,
     validate_email_strict,
+    validate_password_strict,
     validate_username_strict,
     verify_ed25519_passkey_signature,
     verify_totp_code_no_replay,
@@ -70,8 +73,9 @@ def register():
             flash("Passwords do not match.", "danger")
             return render_template("auth/register.html"), 400
 
-        if len(password) < 8 or len(password) > 128:
-            flash("Password must be between 8 and 128 characters long.", "danger")
+        valid_pw, err_pw = validate_password_strict(password)
+        if not valid_pw:
+            flash(err_pw, "danger")
             return render_template("auth/register.html"), 400
 
         existing_user = User.query.filter(
@@ -289,6 +293,23 @@ def login():
                 username=user.username,
             )
 
+        # Preserve any active 2FA lockout across Step-1 re-authentication (blocks lockout reset bypass)
+        if user.otp_locked_until:
+            otp_lock = user.otp_locked_until
+            if otp_lock.tzinfo is None:
+                otp_lock = otp_lock.replace(tzinfo=timezone.utc)
+            if now < otp_lock:
+                log_security_event(
+                    "OTP_LOCKED_LOGIN_ATTEMPT",
+                    "Attempt to restart login while 2FA is locked",
+                    severity="WARNING",
+                    username=user.username,
+                )
+                flash("2FA verification is temporarily locked. Please wait before signing in again.", "danger")
+                return render_template("auth/login.html", next_url=next_url), 429
+            user.otp_locked_until = None
+            user.failed_otp_attempts = 0
+
         # Reset failed password counter on successful Step 1
         user.failed_login_attempts = 0
         user.login_locked_until = None
@@ -298,8 +319,6 @@ def login():
         expiry_seconds = current_app.config.get("OTP_EXPIRY_SECONDS", 300)
         user.current_otp_hash = hash_otp_code(otp_code)
         user.otp_expires_at = now + timedelta(seconds=expiry_seconds)
-        user.failed_otp_attempts = 0
-        user.otp_locked_until = None
         if not user.totp_secret:
             user.totp_secret = generate_totp_secret()
         db.session.commit()
@@ -360,7 +379,7 @@ def verify_2fa():
         if not check_rate_limit("verify_2fa", max_requests=10, window_seconds=60):
             log_security_event("OTP_BRUTE_FORCE_BLOCKED", "2FA IP rate limit exceeded", severity="HIGH", username=user.username)
             flash("Too many 2FA verification attempts. Please wait before trying again.", "danger")
-            return render_template("auth/verify_2fa.html", user=user, current_totp=get_totp_token(user.totp_secret)), 429
+            return render_template("auth/verify_2fa.html", user=user), 429
 
         now = utcnow()
         if user.otp_locked_until:
@@ -369,12 +388,12 @@ def verify_2fa():
                 locked_until = locked_until.replace(tzinfo=timezone.utc)
             if now < locked_until:
                 flash("2FA verification temporarily locked due to too many failed attempts. Please log in again later.", "danger")
-                return render_template("auth/verify_2fa.html", user=user, current_totp=get_totp_token(user.totp_secret)), 429
+                return render_template("auth/verify_2fa.html", user=user), 429
 
         code = (request.form.get("otp_code") or "").strip()
         if not code or not code.isdigit() or len(code) != 6:
             flash("Please enter a valid 6-digit verification code.", "danger")
-            return render_template("auth/verify_2fa.html", user=user, current_totp=get_totp_token(user.totp_secret)), 400
+            return render_template("auth/verify_2fa.html", user=user), 400
 
         email_otp_valid = False
         if user.current_otp_hash and user.otp_expires_at:
@@ -428,14 +447,38 @@ def verify_2fa():
 
         db.session.commit()
         flash("Invalid or expired 2FA verification code. Please try again.", "danger")
-        return render_template("auth/verify_2fa.html", user=user, current_totp=get_totp_token(user.totp_secret)), 401
+        return render_template("auth/verify_2fa.html", user=user), 401
 
-    return render_template("auth/verify_2fa.html", user=user, current_totp=get_totp_token(user.totp_secret))
+    return render_template("auth/verify_2fa.html", user=user)
 
 
 # ==============================================================================
 # Lab 5 (2.12): Cryptographically Hardened FIDO2 / Passkey Challenge & Verify
 # ==============================================================================
+@auth_bp.route("/passkey/enroll", methods=["POST"])
+@login_required
+def passkey_enroll():
+    """Enrolls this browser's Ed25519 public key for the signed-in user."""
+    if not check_rate_limit("passkey", max_requests=15, window_seconds=60):
+        return jsonify({"error": "Rate limit exceeded"}), 429
+
+    data = request.get_json(silent=True) or request.form
+    public_key_pem = (data.get("public_key_pem") or "").strip()
+    if not validate_ed25519_public_key_pem(public_key_pem):
+        return jsonify({"error": "Invalid Ed25519 public key"}), 400
+
+    credential_id = secrets.token_urlsafe(24)
+    cred = WebAuthnCredential(
+        user_id=g.user.id,
+        credential_id=credential_id,
+        public_key_pem=public_key_pem,
+    )
+    db.session.add(cred)
+    db.session.commit()
+    log_security_event("PASSKEY_ENROLLED", "Ed25519 passkey enrolled for account", username=g.user.username)
+    return jsonify({"status": "enrolled", "credential_id": credential_id}), 201
+
+
 @auth_bp.route("/passkey/challenge", methods=["POST"])
 def passkey_challenge():
     """Issues a single-use cryptographic challenge bound to the server session."""
@@ -471,6 +514,11 @@ def passkey_verify():
     credential_id = (data.get("credential_id") or "").strip()
     signature_b64 = (data.get("signature") or "").strip()
 
+    origin = (request.headers.get("Origin") or data.get("origin") or "").strip()
+    if not is_allowed_passkey_origin(origin):
+        log_security_event("PASSKEY_ORIGIN_REJECTED", f"Rejected passkey verification from origin={origin[:120]}", severity="HIGH")
+        return jsonify({"error": "Invalid passkey origin"}), 403
+
     expected_challenge = session.pop("passkey_challenge", None)
     expected_user_id = session.pop("passkey_user_id", None)
     exp_iso = session.pop("passkey_challenge_exp", None)
@@ -499,6 +547,11 @@ def passkey_verify():
     if not user or user.is_suspended or not user.is_verified:
         return jsonify({"error": "Account unavailable"}), 403
 
+    ctx_ok, server_region, ctx_reason = check_context_access_policy(user)
+    if not ctx_ok:
+        log_security_event("CONTEXT_POLICY_BLOCK", ctx_reason, severity="HIGH", username=user.username)
+        return jsonify({"error": ctx_reason}), 403
+
     cred.sign_count += 1
     db.session.commit()
     create_server_session(user)
@@ -520,5 +573,9 @@ def logout():
 @auth_bp.route("/outbox", methods=["GET"])
 def mail_outbox():
     """Offline Demo Mail Outbox viewer for testing FR-1.2 email confirmation links & FR-1.3 2FA OTPs."""
+    if not current_app.config.get("ENABLE_DEMO_OUTBOX", False):
+        abort(404)
+    if not g.user or g.user.role != "admin":
+        abort(404)
     emails = EmailOutbox.query.order_by(EmailOutbox.created_at.desc()).limit(30).all()
     return render_template("auth/outbox.html", emails=emails)

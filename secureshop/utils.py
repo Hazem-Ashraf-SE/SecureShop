@@ -93,6 +93,15 @@ def validate_username_strict(username: str) -> tuple[bool, str]:
     return True, ""
 
 
+def validate_password_strict(password: str) -> tuple[bool, str]:
+    """Validates password length against the bcrypt 72-byte limit before hashing."""
+    if not isinstance(password, str) or len(password) < 8:
+        return False, "Password must be at least 8 characters long."
+    if len(password.encode("utf-8")) > 72:
+        return False, "Password must be at most 72 bytes long."
+    return True, ""
+
+
 def is_safe_redirect_url(target: str | None) -> bool:
     """
     Lab 4.6 Redirect Attack Surface Protection:
@@ -201,8 +210,8 @@ def analyze_keystroke_intervals(intervals_raw: str | list | None, is_pasted: boo
             intervals.append(float(val))
 
     if not intervals:
-        # No telemetry supplied (e.g., standard non-JS client): treat as neutral/normal without poisoning baseline
-        return {"trusted": True, "anomaly": None, "mean_ms": None, "std_ms": None}
+        # Missing telemetry is treated as untrusted so non-JS clients are logged and cannot poison the baseline
+        return {"trusted": False, "anomaly": "missing_keystroke_telemetry", "mean_ms": None, "std_ms": None}
 
     mean_ms = sum(intervals) / len(intervals)
     variance = sum((x - mean_ms) ** 2 for x in intervals) / len(intervals)
@@ -254,12 +263,7 @@ def resolve_server_side_region(ip_str: str) -> str:
             return "LOCAL"
     except ValueError:
         return "UNKNOWN"
-    # Deterministic simulated GeoIP mapping for public test IPs
-    first_octet = int(ip_str.split(".")[0]) if "." in ip_str else 0
-    if first_octet in range(1, 100):
-        return "US-EAST"
-    if first_octet in range(100, 170):
-        return "EU-WEST"
+    # Public addresses are denied by default instead of using a first-octet heuristic
     return "FOREIGN-UNTRUSTED"
 
 
@@ -277,7 +281,13 @@ def check_context_access_policy(user: User) -> tuple[bool, str, str]:
     if server_region not in allowed_regions:
         return False, server_region, f"Login blocked: out-of-region IP detected ({server_region})."
 
-    if current_app.config.get("ENFORCE_BUSINESS_HOURS", False):
+    user_region_policy = (getattr(user, "allowed_region", None) or "LOCAL").strip().upper()
+    if user_region_policy:
+        user_allowed = {part.strip() for part in user_region_policy.split(",") if part.strip()}
+        if "*" not in user_allowed and "ANY" not in user_allowed and server_region not in user_allowed:
+            return False, server_region, f"Login blocked: region {server_region} is not allowed for this account."
+
+    if current_app.config.get("ENFORCE_BUSINESS_HOURS", True):
         hour = utcnow().hour
         start_h = current_app.config.get("ALLOWED_LOGIN_HOUR_START", 6)
         end_h = current_app.config.get("ALLOWED_LOGIN_HOUR_END", 22)
@@ -290,6 +300,31 @@ def check_context_access_policy(user: User) -> tuple[bool, str, str]:
 # ==============================================================================
 # Lab 5 (2.12): Cryptographic Ed25519 Passkey / WebAuthn Signature Verification
 # ==============================================================================
+def validate_ed25519_public_key_pem(public_key_pem: str) -> bool:
+    """Checks that a submitted PEM contains an Ed25519 public key."""
+    if not public_key_pem or len(public_key_pem) > 4096:
+        return False
+    try:
+        pub_key = serialization.load_pem_public_key(public_key_pem.encode("utf-8"))
+        return isinstance(pub_key, Ed25519PublicKey)
+    except Exception:
+        return False
+
+
+def is_allowed_passkey_origin(origin: str | None) -> bool:
+    """Binds passkey verification to the configured relying-party origin (same-origin by default)."""
+    if not origin:
+        return False
+    parsed = urlparse(origin.strip())
+    if parsed.scheme not in ("http", "https") or not parsed.netloc:
+        return False
+    normalized = f"{parsed.scheme}://{parsed.netloc}".rstrip("/")
+    configured = current_app.config.get("PASSKEY_ALLOWED_ORIGINS") or []
+    if configured:
+        return any(normalized == str(item).strip().rstrip("/") for item in configured)
+    return normalized == request.host_url.rstrip("/")
+
+
 def verify_ed25519_passkey_signature(public_key_pem: str, challenge: str, signature_b64: str) -> bool:
     """
     Verifies full Ed25519 cryptographic signature over the server-issued single-use challenge.
@@ -299,7 +334,8 @@ def verify_ed25519_passkey_signature(public_key_pem: str, challenge: str, signat
         pub_key = serialization.load_pem_public_key(public_key_pem.encode("utf-8"))
         if not isinstance(pub_key, Ed25519PublicKey):
             return False
-        sig_bytes = base64.urlsafe_b64decode(signature_b64.encode("utf-8"))
+        padded_sig = signature_b64 + "=" * (-len(signature_b64) % 4)
+        sig_bytes = base64.urlsafe_b64decode(padded_sig.encode("utf-8"))
         pub_key.verify(sig_bytes, challenge.encode("utf-8"))
         return True
     except (InvalidSignature, ValueError, TypeError):
@@ -482,6 +518,14 @@ def load_logged_in_user() -> None:
         record.is_active = False
         db.session.commit()
         session.clear()
+        return
+
+    current_ua_hash = hashlib.sha256((request.headers.get("User-Agent") or "").encode("utf-8")).hexdigest()
+    if record.user_agent_hash and not hmac.compare_digest(record.user_agent_hash, current_ua_hash):
+        record.is_active = False
+        db.session.commit()
+        session.clear()
+        log_security_event("SESSION_HIJACK_SUSPECTED", "User-Agent mismatch; session revoked", severity="HIGH")
         return
 
     g.user = user
