@@ -2,59 +2,66 @@
 {% block title %}Product Catalogue — SecureShop{% endblock %}
 
 {% block content %}
-<!-- Hero Banner -->
-<div class="p-4 mb-4 rounded-3 bg-dark text-white shadow-sm">
-    <div class="row align-items-center">
-        <div class="col-md-8">
-            <h2 class="fw-bold mb-1"><i class="bi bi-shield-shaded text-primary me-2"></i>SecureShop Hardware & AppSec Catalogue</h2>
-            <p class="text-secondary mb-0">
-                Browse enterprise security hardware, encrypted storage, zero-trust appliances, and privacy gear.
+<!-- Warm Editorial Glass Hero Banner -->
+<section class="ss-hero mb-4">
+    <div class="row align-items-center gy-3">
+        <div class="col-lg-8">
+            <span class="ss-hero-eyebrow">
+                <i class="bi bi-shield-check"></i> Verified Security Hardware Collection
+            </span>
+            <h1 class="mb-2">Thoughtfully engineered gear for modern security.</h1>
+            <p class="mb-0">
+                Explore hardware security keys, encrypted NVMe vaults, zero-trust firewall appliances, and field-tested privacy tools.
             </p>
         </div>
-        <div class="col-md-4 text-md-end mt-3 mt-md-0">
-            <span class="badge bg-primary px-3 py-2">Promo Code: WELCOME10 (10% OFF)</span>
+        <div class="col-lg-4 text-lg-end">
+            <div class="ss-promo-glass">
+                <span class="ss-promo-label">Welcome Dispatch Offer</span>
+                <span class="ss-promo-code">WELCOME10</span>
+                <span class="small" style="color: rgba(244, 236, 224, 0.72);">10% off your checkout subtotal</span>
+            </div>
         </div>
     </div>
-</div>
+</section>
 
-<!-- FR-2.3 Search & Filtering Bar -->
-<div class="card border-0 shadow-sm mb-4">
-    <div class="card-body">
-        <form method="GET" action="{{ url_for('shop.catalogue') }}" class="row g-2 align-items-end">
-            <div class="col-md-4">
-                <label class="form-label small fw-semibold mb-1">Keyword Search (Name / Description)</label>
-                <div class="input-group input-group-sm">
+<!-- FR-2.3 Frosted Glass Search & Filtering Bar -->
+<div class="card mb-4">
+    <div class="card-body p-3 p-md-4">
+        <form method="GET" action="{{ url_for('shop.catalogue') }}" class="row g-3 align-items-end">
+            <div class="col-lg-4 col-md-6">
+                <label class="form-label fw-medium mb-1">Search Catalogue</label>
+                <div class="input-group">
                     <span class="input-group-text"><i class="bi bi-search"></i></span>
-                    <input type="text" name="q" class="form-control" value="{{ filters.q }}" placeholder="Search hardware, FIDO2, NVMe...">
+                    <input type="text" name="q" class="form-control" value="{{ filters.q }}" placeholder="FIDO2, NVMe, firewall...">
                 </div>
             </div>
-            <div class="col-md-2">
-                <label class="form-label small fw-semibold mb-1">Category</label>
-                <select name="category" class="form-select form-select-sm">
+            <div class="col-lg-2 col-md-6">
+                <label class="form-label fw-medium mb-1">Category</label>
+                <select name="category" class="form-select">
                     <option value="">All Categories</option>
                     {% for cat in categories %}
                         <option value="{{ cat }}" {% if filters.category == cat %}selected{% endif %}>{{ cat }}</option>
                     {% endfor %}
                 </select>
             </div>
-            <div class="col-6 col-md-2">
-                <label class="form-label small fw-semibold mb-1">Min Price ($)</label>
-                <input type="number" step="0.01" min="0" name="min_price" class="form-control form-control-sm"
+            <div class="col-6 col-lg-2">
+                <label class="form-label fw-medium mb-1">Min Price ($)</label>
+                <input type="number" step="0.01" min="0" name="min_price" class="form-control tabular-nums"
                        value="{{ filters.min_price }}" placeholder="0.00">
             </div>
-            <div class="col-6 col-md-2">
-                <label class="form-label small fw-semibold mb-1">Max Price ($)</label>
-                <input type="number" step="0.01" min="0" name="max_price" class="form-control form-control-sm"
+            <div class="col-6 col-lg-2">
+                <label class="form-label fw-medium mb-1">Max Price ($)</label>
+                <input type="number" step="0.01" min="0" name="max_price" class="form-control tabular-nums"
                        value="{{ filters.max_price }}" placeholder="500.00">
             </div>
-            <div class="col-md-2 d-flex flex-column gap-1">
-                <div class="form-check">
+            <div class="col-lg-2 d-flex flex-column gap-2">
+                <div class="form-check mb-0">
                     <input class="form-check-input" type="checkbox" name="in_stock" value="1" id="inStockCheck"
                            {% if filters.in_stock %}checked{% endif %}>
                     <label class="form-check-label small" for="inStockCheck">In Stock Only</label>
                 </div>
-                <div class="d-flex gap-1">
-                    <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Filter</button>
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm flex-grow-1">Apply</button>
                     <a href="{{ url_for('shop.catalogue') }}" class="btn btn-outline-secondary btn-sm">Reset</a>
                 </div>
             </div>
@@ -64,76 +71,86 @@
 
 <!-- FR-2.1 Product Listing Grid -->
 {% if not products %}
-<div class="card border-0 shadow-sm p-5 text-center">
-    <h5 class="text-muted">No products matched your search or filter criteria.</h5>
-    <div class="mt-2">
-        <a href="{{ url_for('shop.catalogue') }}" class="btn btn-outline-primary btn-sm">Clear All Filters</a>
+<div class="card p-5 text-center my-4">
+    <div class="mb-3">
+        <span class="ss-icon-circle"><i class="bi bi-search"></i></span>
+    </div>
+    <h4 class="font-serif mb-2">No products matched your filters</h4>
+    <p class="text-muted small mb-4">Try broadening your keyword search or clearing the active category and price limits.</p>
+    <div>
+        <a href="{{ url_for('shop.catalogue') }}" class="btn btn-outline-dark btn-sm">Clear All Filters</a>
     </div>
 </div>
 {% else %}
 <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
     {% for product in products %}
     <div class="col">
-        <div class="card h-100 product-card shadow-sm">
-            <img src="{{ product.image_url }}" class="card-img-top product-thumb" alt="{{ product.name }}">
-            <div class="card-body d-flex flex-column">
-                <div class="d-flex justify-content-between align-items-start mb-2">
-                    <span class="badge bg-secondary-subtle text-secondary-emphasis">{{ product.category }}</span>
+        <article class="card h-100 product-card">
+            <a href="{{ url_for('shop.product_detail', product_id=product.id) }}" class="product-thumb-wrap d-block">
+                <img src="{{ product.image_url }}" class="product-thumb" alt="{{ product.name }}">
+            </a>
+            <div class="card-body d-flex flex-column p-4">
+                <div class="d-flex justify-content-between align-items-center gap-2 mb-3">
+                    <span class="badge ss-badge-category">{{ product.category }}</span>
                     {% if product.stock_quantity > 0 %}
-                        <span class="badge bg-success-subtle text-success-emphasis">
-                            <i class="bi bi-check-circle me-1"></i>In Stock ({{ product.stock_quantity }})
+                        <span class="badge ss-badge-instock tabular-nums">
+                            <i class="bi bi-dot"></i>In Stock ({{ product.stock_quantity }})
                         </span>
                     {% else %}
-                        <span class="badge bg-danger-subtle text-danger-emphasis">
-                            <i class="bi bi-x-circle me-1"></i>Out of Stock
+                        <span class="badge ss-badge-outstock">
+                            Out of Stock
                         </span>
                     {% endif %}
                 </div>
-                <h5 class="card-title">
-                    <a href="{{ url_for('shop.product_detail', product_id=product.id) }}" class="text-decoration-none text-dark">
+                <h5 class="card-title mb-2">
+                    <a href="{{ url_for('shop.product_detail', product_id=product.id) }}" class="text-decoration-none">
                         {{ product.name }}
                     </a>
                 </h5>
-                <p class="card-text text-muted small flex-grow-1">{{ product.description|truncate(115) }}</p>
-                <div class="d-flex justify-content-between align-items-center mt-3 pt-2 border-top">
-                    <span class="fs-5 fw-bold text-primary">${{ "%.2f"|format(product.price) }}</span>
-                    <div class="d-flex gap-2">
+                <p class="card-text text-muted small flex-grow-1 mb-4">{{ product.description|truncate(115) }}</p>
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    <span class="fs-5 ss-price">${{ "%.2f"|format(product.price) }}</span>
+                    <div class="d-flex align-items-center gap-2">
                         <a href="{{ url_for('shop.product_detail', product_id=product.id) }}" class="btn btn-outline-dark btn-sm">
                             Details
                         </a>
                         {% if product.stock_quantity > 0 %}
-                        <form method="POST" action="{{ url_for('cart.add_to_cart', product_id=product.id) }}">
+                        <form method="POST" action="{{ url_for('cart.add_to_cart', product_id=product.id) }}" class="m-0">
                             <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                             <input type="hidden" name="quantity" value="1">
                             <button type="submit" class="btn btn-primary btn-sm">
-                                <i class="bi bi-cart-plus me-1"></i>Add
+                                <i class="bi bi-bag-plus me-1"></i>Add
                             </button>
                         </form>
                         {% endif %}
                     </div>
                 </div>
             </div>
-        </div>
+        </article>
     </div>
     {% endfor %}
 </div>
 
 <!-- Pagination Controls -->
 {% if pagination.pages > 1 %}
-<nav class="mt-4">
+<nav class="mt-5" aria-label="Catalogue pagination">
     <ul class="pagination justify-content-center">
         <li class="page-item {% if not pagination.has_prev %}disabled{% endif %}">
-            <a class="page-link" href="{{ url_for('shop.catalogue', page=pagination.prev_num, q=filters.q, category=filters.category, min_price=filters.min_price, max_price=filters.max_price, in_stock='1' if filters.in_stock else '') }}">Previous</a>
+            <a class="page-link" href="{{ url_for('shop.catalogue', page=pagination.prev_num, q=filters.q, category=filters.category, min_price=filters.min_price, max_price=filters.max_price, in_stock='1' if filters.in_stock else '') }}">
+                <i class="bi bi-chevron-left me-1"></i>Previous
+            </a>
         </li>
         {% for p in pagination.iter_pages() %}
             {% if p %}
                 <li class="page-item {% if p == pagination.page %}active{% endif %}">
-                    <a class="page-link" href="{{ url_for('shop.catalogue', page=p, q=filters.q, category=filters.category, min_price=filters.min_price, max_price=filters.max_price, in_stock='1' if filters.in_stock else '') }}">{{ p }}</a>
+                    <a class="page-link tabular-nums" href="{{ url_for('shop.catalogue', page=p, q=filters.q, category=filters.category, min_price=filters.min_price, max_price=filters.max_price, in_stock='1' if filters.in_stock else '') }}">{{ p }}</a>
                 </li>
             {% endif %}
         {% endfor %}
         <li class="page-item {% if not pagination.has_next %}disabled{% endif %}">
-            <a class="page-link" href="{{ url_for('shop.catalogue', page=pagination.next_num, q=filters.q, category=filters.category, min_price=filters.min_price, max_price=filters.max_price, in_stock='1' if filters.in_stock else '') }}">Next</a>
+            <a class="page-link" href="{{ url_for('shop.catalogue', page=pagination.next_num, q=filters.q, category=filters.category, min_price=filters.min_price, max_price=filters.max_price, in_stock='1' if filters.in_stock else '') }}">
+                Next<i class="bi bi-chevron-right ms-1"></i>
+            </a>
         </li>
     </ul>
 </nav>

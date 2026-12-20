@@ -2,64 +2,67 @@
 {% block title %}My Account & Order History — SecureShop{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h3 class="mb-0"><i class="bi bi-person-badge text-primary me-2"></i>Account & Profile Management</h3>
-    <span class="badge credit-badge px-3 py-2 fs-6">
-        <i class="bi bi-wallet2 me-1"></i>Store Credit Balance: ${{ "%.2f"|format(current_user.store_credit) }}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+        <h2 class="mb-1">Account &amp; Profile</h2>
+        <p class="text-muted small mb-0">Manage your identity settings, password, 2FA authenticator, and order receipts.</p>
+    </div>
+    <span class="badge credit-badge px-4 py-2 fs-6">
+        <i class="bi bi-wallet2 me-2"></i>Store Credit: ${{ "%.2f"|format(current_user.store_credit) }}
     </span>
 </div>
 
-<div class="row g-4">
+<div class="row g-4 align-items-start">
     <!-- FR-6.1 Profile Viewing & Editing -->
     <div class="col-lg-5">
-        <div class="card border-0 shadow-sm mb-4">
-            <div class="card-header bg-dark text-white py-3">
-                <h5 class="mb-0"><i class="bi bi-person-gear me-2"></i>Profile Attributes (FR-6.1)</h5>
+        <div class="card mb-4">
+            <div class="card-header ss-header-dark">
+                <h5 class="mb-0"><i class="bi bi-person-gear me-2"></i>Profile Attributes</h5>
             </div>
             <div class="card-body p-4">
                 <form method="POST" action="{{ url_for('account.update_profile') }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="mb-3">
                         <label class="form-label small text-muted fw-semibold">Username (Immutable)</label>
-                        <input type="text" class="form-control bg-light" value="{{ current_user.username }}" readonly disabled>
+                        <input type="text" class="form-control" value="{{ current_user.username }}" readonly disabled>
                     </div>
-                    <div class="row mb-3">
+                    <div class="row g-3 mb-3">
                         <div class="col-6">
-                            <label class="form-label small text-muted fw-semibold">Account Role (Restricted)</label>
-                            <input type="text" class="form-control bg-light text-uppercase fw-bold" value="{{ current_user.role }}" readonly disabled>
+                            <label class="form-label small text-muted fw-semibold">Account Role</label>
+                            <input type="text" class="form-control text-uppercase fw-semibold" value="{{ current_user.role }}" readonly disabled>
                         </div>
                         <div class="col-6">
-                            <label class="form-label small text-muted fw-semibold">Store Credit (Restricted)</label>
-                            <input type="text" class="form-control bg-light text-success fw-bold" value="${{ '%.2f'|format(current_user.store_credit) }}" readonly disabled>
+                            <label class="form-label small text-muted fw-semibold">Store Credit</label>
+                            <input type="text" class="form-control fw-semibold tabular-nums" style="color: var(--ss-sage);" value="${{ '%.2f'|format(current_user.store_credit) }}" readonly disabled>
                         </div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Display Name</label>
+                        <label class="form-label fw-medium">Display Name</label>
                         <input type="text" name="display_name" class="form-control"
                                value="{{ current_user.display_name or current_user.username }}" maxlength="100" required>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Email Address</label>
+                    <div class="mb-4">
+                        <label class="form-label fw-medium">Email Address</label>
                         <input type="email" name="email" class="form-control"
                                value="{{ current_user.email }}" maxlength="254" required>
                         {% if current_user.pending_email %}
-                            <div class="form-text text-warning">
-                                <i class="bi bi-hourglass-split me-1"></i>Pending verification for: <strong>{{ current_user.pending_email }}</strong> (check Mail Outbox).
+                            <div class="form-text" style="color: var(--ss-amber);">
+                                <i class="bi bi-hourglass-split me-1"></i>Pending verification for: <strong>{{ current_user.pending_email }}</strong> (check Outbox).
                             </div>
                         {% else %}
-                            <div class="form-text">Changing your email requires clicking a single-use verification link.</div>
+                            <div class="form-text">Changing your email requires confirming a single-use verification link.</div>
                         {% endif %}
                     </div>
                     <button type="submit" class="btn btn-primary w-100">
-                        <i class="bi bi-save me-1"></i>Save Profile Changes
+                        <i class="bi bi-check2 me-1"></i>Save Profile Changes
                     </button>
                 </form>
 
                 {% if current_user.totp_secret %}
-                <hr class="my-3">
-                <div class="bg-light rounded p-3 small">
-                    <div class="fw-semibold mb-1"><i class="bi bi-shield-lock text-primary me-1"></i>2FA Authenticator (TOTP) Config:</div>
-                    <div>Secret Key: <code>{{ current_user.totp_secret }}</code></div>
+                <hr class="my-4">
+                <div class="ss-well p-3 small">
+                    <div class="fw-semibold mb-1"><i class="bi bi-shield-lock me-1" style="color: var(--ss-terracotta);"></i>2FA Authenticator (TOTP)</div>
+                    <div class="mb-1">Secret Key: <code>{{ current_user.totp_secret }}</code></div>
                     <div>Current Live 6-Digit TOTP: <code>{{ current_totp }}</code></div>
                 </div>
                 {% endif %}
@@ -67,23 +70,23 @@
         </div>
 
         <!-- FR-6.1 Password Update -->
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white py-3">
-                <h5 class="mb-0"><i class="bi bi-key me-2 text-primary"></i>Change Password</h5>
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0"><i class="bi bi-key me-2" style="color: var(--ss-terracotta);"></i>Change Password</h5>
             </div>
             <div class="card-body p-4">
                 <form method="POST" action="{{ url_for('account.change_password') }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Current Password</label>
+                        <label class="form-label fw-medium">Current Password</label>
                         <input type="password" name="current_password" class="form-control" required>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">New Password (min 8 chars)</label>
+                        <label class="form-label fw-medium">New Password (min 8 chars)</label>
                         <input type="password" name="new_password" class="form-control" minlength="8" required>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Confirm New Password</label>
+                    <div class="mb-4">
+                        <label class="form-label fw-medium">Confirm New Password</label>
                         <input type="password" name="confirm_password" class="form-control" minlength="8" required>
                     </div>
                     <button type="submit" class="btn btn-outline-dark w-100">Update Password</button>
@@ -94,36 +97,36 @@
 
     <!-- FR-6.2 Personal Order History -->
     <div class="col-lg-7">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-dark text-white py-3 d-flex justify-content-between align-items-center">
-                <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Personal Order History (FR-6.2)</h5>
-                <span class="badge bg-secondary">{{ order_list|length }} Order(s)</span>
+        <div class="card">
+            <div class="card-header ss-header-dark d-flex justify-content-between align-items-center">
+                <h5 class="mb-0"><i class="bi bi-clock-history me-2"></i>Personal Order History</h5>
+                <span class="badge tabular-nums" style="background: rgba(255,255,255,0.16); color: #faf6ef;">{{ order_list|length }} Order(s)</span>
             </div>
             <div class="card-body p-4">
                 {% if not order_list %}
                 <div class="text-center text-muted py-5">
-                    <i class="bi bi-receipt display-4 d-block mb-2"></i>
-                    <p class="mb-2">You haven't placed any orders yet.</p>
-                    <a href="{{ url_for('shop.catalogue') }}" class="btn btn-primary btn-sm">Start Shopping</a>
+                    <span class="ss-icon-circle mb-3"><i class="bi bi-receipt"></i></span>
+                    <p class="mb-3">You haven't placed any orders yet.</p>
+                    <a href="{{ url_for('shop.catalogue') }}" class="btn btn-primary btn-sm px-4">Start Shopping</a>
                 </div>
                 {% else %}
                     {% for entry in order_list %}
                     {% set order = entry.order %}
-                    <div class="border rounded p-3 mb-3 bg-white shadow-sm">
-                        <div class="d-flex flex-wrap justify-content-between align-items-center border-bottom pb-2 mb-2">
+                    <div class="ss-well p-3 mb-3">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 border-bottom pb-2 mb-3">
                             <div>
-                                <span class="fw-bold">Order ID:</span>
-                                <code>{{ order.id }}</code>
+                                <span class="small text-muted">Order ID</span>
+                                <code class="ms-1">{{ order.id }}</code>
                             </div>
                             <div class="d-flex align-items-center gap-2">
-                                <span class="text-muted small">{{ order.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</span>
-                                <span class="badge bg-success">{{ order.status }}</span>
+                                <span class="text-muted small tabular-nums">{{ order.created_at.strftime('%Y-%m-%d %H:%M UTC') }}</span>
+                                <span class="badge ss-badge-instock">{{ order.status }}</span>
                             </div>
                         </div>
 
                         <div class="table-responsive">
                             <table class="table table-sm mb-2">
-                                <thead class="table-light">
+                                <thead>
                                     <tr>
                                         <th>Item</th>
                                         <th>Unit Price</th>
@@ -134,20 +137,20 @@
                                 <tbody>
                                     {% for item in order.items %}
                                     <tr>
-                                        <td>{{ item.product_name }}</td>
-                                        <td>${{ "%.2f"|format(item.unit_price_at_purchase) }}</td>
-                                        <td>{{ item.quantity }}</td>
-                                        <td class="text-end">${{ "%.2f"|format(item.line_total) }}</td>
+                                        <td class="fw-medium">{{ item.product_name }}</td>
+                                        <td class="tabular-nums">${{ "%.2f"|format(item.unit_price_at_purchase) }}</td>
+                                        <td class="tabular-nums">{{ item.quantity }}</td>
+                                        <td class="text-end tabular-nums">${{ "%.2f"|format(item.line_total) }}</td>
                                     </tr>
                                     {% endfor %}
                                 </tbody>
                             </table>
                         </div>
 
-                        <div class="d-flex flex-wrap justify-content-between align-items-center pt-2 border-top small">
+                        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 pt-2 border-top small">
                             <div>
                                 {% if entry.coupons %}
-                                    <span class="text-success fw-semibold">
+                                    <span class="fw-semibold" style="color: var(--ss-sage);">
                                         <i class="bi bi-tag-fill me-1"></i>Coupons: {{ entry.coupons|join(', ') }}
                                         (-${{ "%.2f"|format(order.discount_amount) }})
                                     </span>
@@ -156,8 +159,8 @@
                                 {% endif %}
                             </div>
                             <div class="d-flex align-items-center gap-3">
-                                <span class="fs-6 fw-bold text-primary">Total Paid: ${{ "%.2f"|format(order.total_paid) }}</span>
-                                <a href="{{ url_for('checkout.order_confirmation', order_id=order.id) }}" class="btn btn-outline-primary btn-sm">
+                                <span class="fs-6 ss-price" style="color: var(--ss-terracotta);">Total Paid: ${{ "%.2f"|format(order.total_paid) }}</span>
+                                <a href="{{ url_for('checkout.order_confirmation', order_id=order.id) }}" class="btn btn-outline-dark btn-sm">
                                     Receipt
                                 </a>
                             </div>

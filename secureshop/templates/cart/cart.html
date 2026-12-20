@@ -2,33 +2,38 @@
 {% block title %}Shopping Cart — SecureShop{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h3 class="mb-0"><i class="bi bi-cart3 text-primary me-2"></i>Your Shopping Cart</h3>
-    <a href="{{ url_for('shop.catalogue') }}" class="btn btn-outline-secondary btn-sm">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h2 class="mb-1">Your Shopping Cart</h2>
+        <p class="text-muted small mb-0">Authoritative pricing is verified server-side for every item in your bag.</p>
+    </div>
+    <a href="{{ url_for('shop.catalogue') }}" class="btn btn-outline-dark btn-sm">
         <i class="bi bi-arrow-left me-1"></i>Continue Shopping
     </a>
 </div>
 
 {% if not summary['items'] %}
-<div class="card border-0 shadow-sm p-5 text-center">
-    <i class="bi bi-cart-x display-4 text-muted mb-3"></i>
-    <h5>Your shopping cart is currently empty.</h5>
-    <p class="text-muted small">Explore the catalogue and add items to your cart.</p>
-    <div class="mt-2">
-        <a href="{{ url_for('shop.catalogue') }}" class="btn btn-primary">Browse Catalogue</a>
+<div class="card p-5 text-center my-4">
+    <div class="mb-3">
+        <span class="ss-icon-circle"><i class="bi bi-bag-x"></i></span>
+    </div>
+    <h4 class="font-serif mb-2">Your cart is currently empty</h4>
+    <p class="text-muted small mb-4">Explore our curated security hardware catalogue and add items to begin checkout.</p>
+    <div>
+        <a href="{{ url_for('shop.catalogue') }}" class="btn btn-primary px-4">Browse Catalogue</a>
     </div>
 </div>
 {% else %}
-<div class="row g-4">
+<div class="row g-4 align-items-start">
     <div class="col-lg-8">
-        <div class="card border-0 shadow-sm">
+        <div class="card">
             <div class="table-responsive">
                 <table class="table align-middle mb-0">
-                    <thead class="table-light">
+                    <thead>
                         <tr>
                             <th>Product</th>
-                            <th>Unit Price (Authoritative)</th>
-                            <th style="width: 170px;">Quantity</th>
+                            <th>Unit Price</th>
+                            <th style="width: 185px;">Quantity</th>
                             <th>Line Total</th>
                             <th></th>
                         </tr>
@@ -38,7 +43,7 @@
                         <tr>
                             <td>
                                 <div class="d-flex align-items-center gap-3">
-                                    <img src="{{ item.product.image_url }}" class="rounded" style="width: 56px; height: 56px; object-fit: cover;" alt="{{ item.product.name }}">
+                                    <img src="{{ item.product.image_url }}" class="rounded-3" style="width: 58px; height: 58px; object-fit: cover;" alt="{{ item.product.name }}">
                                     <div>
                                         <a href="{{ url_for('shop.product_detail', product_id=item.product.id) }}" class="fw-semibold text-decoration-none text-dark">
                                             {{ item.product.name }}
@@ -47,20 +52,20 @@
                                     </div>
                                 </div>
                             </td>
-                            <td class="fw-semibold">${{ "%.2f"|format(item.product.price) }}</td>
+                            <td class="ss-price">${{ "%.2f"|format(item.product.price) }}</td>
                             <td>
-                                <form method="POST" action="{{ url_for('cart.update_cart_item', item_id=item.id) }}" class="d-flex gap-1">
+                                <form method="POST" action="{{ url_for('cart.update_cart_item', item_id=item.id) }}" class="d-flex gap-2">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <input type="number" name="quantity" class="form-control form-control-sm"
+                                    <input type="number" name="quantity" class="form-control form-control-sm tabular-nums"
                                            value="{{ item.quantity }}" min="1" max="{{ item.product.stock_quantity }}" required>
                                     <button type="submit" class="btn btn-outline-primary btn-sm">Update</button>
                                 </form>
                             </td>
-                            <td class="fw-bold text-primary">${{ "%.2f"|format(item.line_total) }}</td>
+                            <td class="ss-price" style="color: var(--ss-terracotta);">${{ "%.2f"|format(item.line_total) }}</td>
                             <td class="text-end">
-                                <form method="POST" action="{{ url_for('cart.remove_cart_item', item_id=item.id) }}">
+                                <form method="POST" action="{{ url_for('cart.remove_cart_item', item_id=item.id) }}" class="m-0">
                                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Remove Item">
+                                    <button type="submit" class="btn btn-outline-danger btn-sm" title="Remove Item" aria-label="Remove Item">
                                         <i class="bi bi-trash"></i>
                                     </button>
                                 </form>
@@ -74,22 +79,21 @@
     </div>
 
     <div class="col-lg-4">
-        <div class="card border-0 shadow-sm">
-            <div class="card-header bg-dark text-white py-3">
+        <div class="card">
+            <div class="card-header ss-header-dark">
                 <h5 class="mb-0">Cart Summary</h5>
             </div>
-            <div class="card-body">
-                <div class="d-flex justify-content-between mb-2">
-                    <span class="text-muted">Authoritative Subtotal:</span>
-                    <span class="fw-bold fs-5">${{ "%.2f"|format(summary['subtotal']) }}</span>
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-baseline mb-3">
+                    <span class="text-muted">Authoritative Subtotal</span>
+                    <span class="fs-4 ss-price">${{ "%.2f"|format(summary['subtotal']) }}</span>
                 </div>
-                <div class="d-flex justify-content-between mb-3 small">
-                    <span class="text-muted">Your Store Credit Balance:</span>
-                    <span class="fw-semibold text-success">${{ "%.2f"|format(current_user.store_credit) }}</span>
+                <div class="ss-well p-3 mb-4 d-flex justify-content-between align-items-center small">
+                    <span class="text-muted"><i class="bi bi-wallet2 me-1"></i>Store Credit Balance</span>
+                    <span class="fw-semibold tabular-nums" style="color: var(--ss-sage);">${{ "%.2f"|format(current_user.store_credit) }}</span>
                 </div>
-                <hr>
                 <a href="{{ url_for('checkout.checkout_view') }}" class="btn btn-primary w-100 py-2">
-                    <i class="bi bi-shield-check me-1"></i>Proceed to Checkout & Coupons
+                    <i class="bi bi-shield-check me-1"></i>Proceed to Checkout &amp; Coupons
                 </a>
             </div>
         </div>

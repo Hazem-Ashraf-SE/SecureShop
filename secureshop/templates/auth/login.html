@@ -2,38 +2,44 @@
 {% block title %}Sign In — SecureShop{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <div class="card shadow-sm border-0">
-            <div class="card-header bg-dark text-white py-3">
-                <h5 class="mb-0"><i class="bi bi-box-arrow-in-right me-2 text-primary"></i>Sign In to SecureShop</h5>
-            </div>
-            <div class="card-body p-4">
+<div class="row justify-content-center py-3">
+    <div class="col-md-7 col-lg-5">
+        <div class="card">
+            <div class="card-body p-4 p-md-5">
+                <div class="text-center mb-4">
+                    <span class="ss-icon-circle mb-3">
+                        <i class="bi bi-shield-lock-fill"></i>
+                    </span>
+                    <h2 class="mb-1">Welcome back</h2>
+                    <p class="text-muted small mb-0">Sign in to SecureShop with multi-factor protection.</p>
+                </div>
+
                 <form method="POST" action="{{ url_for('auth.login') }}">
                     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <input type="hidden" name="next" value="{{ next_url or '' }}">
                     <input type="hidden" name="keystroke_intervals" id="keystrokeIntervals" value="[]">
                     <input type="hidden" name="is_pasted" id="isPasted" value="0">
                     <div class="mb-3">
-                        <label class="form-label fw-semibold">Username or Email Address</label>
+                        <label class="form-label fw-medium">Username or Email Address</label>
                         <input type="text" name="identifier" class="form-control" placeholder="username or email" required autofocus>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Password</label>
+                    <div class="mb-4">
+                        <label class="form-label fw-medium">Password</label>
                         <input type="password" name="password" id="passwordInput" class="form-control" placeholder="Enter your password" required>
                     </div>
                     <button type="submit" class="btn btn-primary w-100 py-2">
-                        <i class="bi bi-shield-lock me-1"></i>Continue to 2FA Verification
+                        Continue to 2FA Verification <i class="bi bi-arrow-right ms-1"></i>
                     </button>
                 </form>
 
-                <hr class="my-4">
-                <div class="bg-light rounded p-3 small">
-                    <div class="text-muted">Need a new activation link? <a href="{{ url_for('auth.resend_verification') }}">Resend verification email</a>.</div>
+                <div class="ss-well p-3 small text-center mt-4">
+                    <span class="text-muted">Need a new activation link?</span>
+                    <a href="{{ url_for('auth.resend_verification') }}" class="fw-medium ms-1">Resend verification email</a>
                 </div>
             </div>
-            <div class="card-footer bg-light text-center py-3 small">
-                New to SecureShop? <a href="{{ url_for('auth.register') }}" class="fw-semibold">Create an account</a>
+            <div class="card-footer text-center py-3 small">
+                <span class="text-muted">New to SecureShop?</span>
+                <a href="{{ url_for('auth.register') }}" class="fw-semibold ms-1">Create an account</a>
             </div>
         </div>
     </div>
