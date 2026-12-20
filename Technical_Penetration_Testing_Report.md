@@ -1,4 +1,4 @@
-# Technical Security Assessment & Penetration Testing Results Report — SecureShop (Phase 2 / v2.0)
+# Technical Security Assessment & Penetration Testing Results Report — SecureShop (Final / v3.0)
 
 ---
 
@@ -6,12 +6,12 @@
 
 | Field | Details |
 | :--- | :--- |
-| **Report Title** | Technical Security Assessment & Penetration Testing Results Report — Phases 1 & 2 (Items 1–26 of 39) |
+| **Report Title** | Technical Security Assessment & Penetration Testing Results Report — Final Complete Edition (Items 1–39 of 39) |
 | **Target Application** | **SecureShop** — Modular Flask E-Commerce Web Application |
 | **Organization / Course** | Department of Computer Engineering Technology, Elsewedy University of Technology – Polytechnic of Egypt (`CET431 – Software Security`, Fall 2026) |
 | **Assessment Date** | December 20, 2026 |
 | **Report Author** | SecureShop Security Assessment & Red/Blue Verification Team |
-| **Document Version** | **v2.0 — Phase 2 Complete (26 / 39 Vulnerability Categories Assessed)** |
+| **Document Version** | **v3.0 — Final Release (39 / 39 Vulnerability Categories Assessed — 100% Coverage)** |
 | **Classification** | **CONFIDENTIAL — Academic Laboratory Use Only** |
 
 ---
@@ -21,8 +21,8 @@
 | Version | Date | Author | Reviewer | Status | Summary of Changes |
 | :---: | :--- | :--- | :--- | :--- | :--- |
 | **1.0** | 2026-12-20 | Red/Blue Security Assessment Team | Course Instructor / Blue Team Lead | Completed (Phase 1) | Initial report structure (Sections 1–21); completed white-box code review and defensive control verification for **Phase 1: First 13 vulnerabilities** (`PT-01` through `PT-13`, corresponding to `1.1–1.5` and `2.1–2.8` in `Vulnerabilities.md`). |
-| **2.0** | 2026-12-20 | Red/Blue Security Assessment Team | Course Instructor / Blue Team Lead | **Completed (Phase 2)** | Added white-box audit & dynamic control verification for **Phase 2: Second 13 vulnerabilities** (`PT-14` through `PT-26`, corresponding to `2.9–2.12` and `3.1–3.9` in `Vulnerabilities.md`); updated Executive Summary, Summary Matrix, Risk Chains, Remediation Roadmap, and Appendices. |
-| **3.0** | *Scheduled* | Red/Blue Security Assessment Team | Pending | Planned (Phase 3) | Upcoming assessment of vulnerabilities 27–39 (`3.10–3.11` and `4.1–4.11` in `Vulnerabilities.md`) and consolidated final posture sign-off. |
+| **2.0** | 2026-12-20 | Red/Blue Security Assessment Team | Course Instructor / Blue Team Lead | Completed (Phase 2) | Added white-box audit & dynamic control verification for **Phase 2: Second 13 vulnerabilities** (`PT-14` through `PT-26`, corresponding to `2.9–2.12` and `3.1–3.9` in `Vulnerabilities.md`). |
+| **3.0** | 2026-12-20 | Red/Blue Security Assessment Team | Course Instructor / Blue Team Lead | **Final Complete (Phase 3)** | Added white-box audit & dynamic verification for **Phase 3: Final 13 vulnerabilities** (`PT-27` through `PT-39`, corresponding to `3.10–3.11` and `4.1–4.11` in `Vulnerabilities.md`); finalized 39/39 Summary Matrix, Risk Chains, Remediation Roadmap, Final Security Posture Conclusion, and Appendices. |
 
 ---
 
@@ -39,9 +39,9 @@
 9. [Tools and Technologies](#9-tools-and-technologies)
 10. [Target Environment Description](#10-target-environment-description)
 11. [Attack Surface Analysis](#11-attack-surface-analysis)
-12. [Vulnerability Summary (Phases 1 & 2: 26 / 39)](#12-vulnerability-summary-phases-1--2-26--39)
+12. [Vulnerability Summary (Final Complete: 39 / 39)](#12-vulnerability-summary-final-complete-39--39)
 13. [Risk Assessment & Severity Classification](#13-risk-assessment--severity-classification)
-14. [Detailed Vulnerability Findings (PT-01 to PT-26)](#14-detailed-vulnerability-findings-pt-01-to-pt-26)
+14. [Detailed Vulnerability Findings (PT-01 to PT-39)](#14-detailed-vulnerability-findings-pt-01-to-pt-39)
     - [PT-01 (1.1): Excessive Trust in Client-Side Controls (Price Tampering)](#pt-01-11-excessive-trust-in-client-side-controls-price-tampering)
     - [PT-02 (1.2): Flawed Enforcement of Business Rules (Coupon Stacking / Alternating Codes)](#pt-02-12-flawed-enforcement-of-business-rules-coupon-stacking--alternating-codes)
     - [PT-03 (1.3): Inconsistent Handling of Exceptional Input (Email Truncation & Admin Privilege Escalation)](#pt-03-13-inconsistent-handling-of-exceptional-input-email-truncation--admin-privilege-escalation)
@@ -68,35 +68,48 @@
     - [PT-24 (3.7): Weak Isolation on a Dual-Use Endpoint](#pt-24-37-weak-isolation-on-a-dual-use-endpoint)
     - [PT-25 (3.8): Insufficient Workflow Validation (Full Catalog)](#pt-25-38-insufficient-workflow-validation-full-catalog)
     - [PT-26 (3.9): Authentication Bypass via Flawed State Machine](#pt-26-39-authentication-bypass-via-flawed-state-machine)
+    - [PT-27 (3.10): Infinite Money Logic Flaw](#pt-27-310-infinite-money-logic-flaw)
+    - [PT-28 (3.11): Authentication Bypass via Encryption Oracle](#pt-28-311-authentication-bypass-via-encryption-oracle)
+    - [PT-29 (4.1): Man-in-the-Middle (MitM) Interception](#pt-29-41-man-in-the-middle-mitm-interception)
+    - [PT-30 (4.2): Cross-Site Scripting (XSS)](#pt-30-42-cross-site-scripting-xss)
+    - [PT-31 (4.3): SQL Injection (SQLi)](#pt-31-43-sql-injection-sqli)
+    - [PT-32 (4.4): Directory Traversal](#pt-32-44-directory-traversal)
+    - [PT-33 (4.5): Data Leaks (Response Body Exposure)](#pt-33-45-data-leaks-response-body-exposure)
+    - [PT-34 (4.6): Redirect Attack Surface Exposure (Added — Lab 1)](#pt-34-46-redirect-attack-surface-exposure-added--lab-1)
+    - [PT-35 (4.7): Input Validation Bypass](#pt-35-47-input-validation-bypass)
+    - [PT-36 (4.8): Brute-Force Attacks & Automated Fuzzing](#pt-36-48-brute-force-attacks--automated-fuzzing)
+    - [PT-37 (4.9): Privilege Escalation & Access Control Bypasses](#pt-37-49-privilege-escalation--access-control-bypasses)
+    - [PT-38 (4.10): Directory Enumeration & Hidden Endpoint Reconnaissance](#pt-38-410-directory-enumeration--hidden-endpoint-reconnaissance)
+    - [PT-39 (4.11): Backend Crash Exploitation (`500 Internal Server Error` Probing)](#pt-39-411-backend-crash-exploitation-500-internal-server-error-probing)
 15. [Attack Scenarios & Conceptual Risk Chains](#15-attack-scenarios--conceptual-risk-chains)
 16. [Security Controls Assessment](#16-security-controls-assessment)
-17. [Overall Testing Results (Phases 1 & 2)](#17-overall-testing-results-phases-1--2)
+17. [Overall Testing Results (Final Complete: 39 / 39)](#17-overall-testing-results-final-complete-39--39)
 18. [Remediation Roadmap](#18-remediation-roadmap)
 19. [Retesting & Verification Results](#19-retesting--verification-results)
-20. [Final Security Assessment & Conclusion (Phases 1 & 2)](#20-final-security-assessment--conclusion-phases-1--2)
+20. [Final Security Assessment & Conclusion](#20-final-security-assessment--conclusion)
 21. [Appendices](#21-appendices)
 
 ---
 
 ## 4. Executive Summary
 
-This report documents **Phases 1 & 2 (v2.0)** of the technical security assessment and control verification conducted against the hardened **SecureShop** e-commerce platform (`d:\SoftwareSecurity`), evaluating the first **26 of 39** threat categories (`66.7%` coverage) defined in [Vulnerabilities.md](Vulnerabilities.md) against the mitigations recorded in [ProtectedVuln.md](ProtectedVuln.md).
+This final report (**v3.0**) documents the complete three-phase technical security assessment and control verification conducted against the hardened **SecureShop** e-commerce platform (`d:\SoftwareSecurity`), evaluating **100% (39 of 39)** of the threat categories defined in [Vulnerabilities.md](Vulnerabilities.md) against the mitigations recorded in [ProtectedVuln.md](ProtectedVuln.md).
 
-### Key Assessment Outcomes (Cumulative Phases 1 & 2)
-- **Total Categories Evaluated:** `26 / 39` (Phase 1: `1.1–1.5`, `2.1–2.8` | Phase 2: `2.9–2.12`, `3.1–3.9`)
-- **Fully Mitigated / Effective Controls:** **20 / 26** (`76.9%`) — `PT-01..PT-04`, `PT-09..PT-12`, `PT-15..PT-26`
-- **Partially Mitigated / Residual Weaknesses Identified:** **6 / 26** (`23.1%`) — `PT-05`, `PT-06`, `PT-07`, `PT-08`, `PT-13`, `PT-14`
-- **Residual Risk Breakdown Across All 26 Evaluated Items:**
-  - **Critical:** `0`
-  - **High:** `2` (`PT-05` MFA demo secret/outbox exposure & Step-1 lockout reset; `PT-06` cascading ATO risk if password is leaked)
-  - **Medium:** `2` (`PT-07` detect-only posture & telemetry omission gap; `PT-13` per-user `allowed_region` not enforced & simulated first-octet GeoIP)
-  - **Low:** `8` (`PT-02` SQLite row-locking note; `PT-08` imposter detect-only note; `PT-12` Passkey UI wiring; `PT-14` `ENFORCE_BUSINESS_HOURS` disabled by default & absent on passkey verify; `PT-17` passkey challenge username enumeration & FIDO2 `signCount`; `PT-19` admin negative `total_usage_limit`; `PT-20` admin audit logging / `image_url` scheme check; `PT-23` admin controller max-length checks)
-  - **Informational / Fully Mitigated (`0.0`):** `14`
+### Key Assessment Outcomes (Final 39 / 39 Coverage)
+- **Total Categories Evaluated:** `39 / 39` (`100%` — Phase 1: `1.1–1.5`, `2.1–2.8` | Phase 2: `2.9–2.12`, `3.1–3.9` | Phase 3: `3.10–3.11`, `4.1–4.11`)
+- **Fully Mitigated / Effective Controls:** **30 / 39** (`76.9%`)
+- **Partially Mitigated / Residual Gaps Identified:** **9 / 39** (`23.1%`)
+- **Final Residual Risk Breakdown Across All 39 Categories:**
+  - **Critical:** **`0`**
+  - **High:** **`3`** (`PT-05`, `PT-06`, `PT-33` — all sharing a single remediable root cause: local lab demo helpers exposing TOTP secrets/OTPs in `verify_2fa.html` and unauthenticated `/auth/outbox`, plus Step-1 clearing `otp_locked_until`)
+  - **Medium:** **`3`** (`PT-07` behavioral telemetry omission/detect-only mode; `PT-13` per-user `allowed_region` not enforced & simulated GeoIP; `PT-36` single-process in-memory rate-limit store & Step-1 lockout reset)
+  - **Low:** **`10`** (`PT-02` SQLite row-locking note; `PT-08` imposter detect-only; `PT-12` Passkey UI wiring; `PT-14` off-hours default & passkey parity; `PT-17` passkey challenge enumeration & `signCount`; `PT-19` admin negative `total_usage_limit`; `PT-20` admin audit logging / URL scheme; `PT-23` admin controller max-lengths; `PT-29` `SESSION_COOKIE_SECURE=false` dev default; `PT-39` `FLASK_ENV=development` default in `run.py`)
+  - **Informational / Fully Mitigated (`0.0`):** **`23`**
 
-### Overall Security Posture (Through Phase 2)
-Phase 2 thoroughly evaluated **cryptographic authentication integrity (`2.9–2.12`)** and **application-wide business logic (`3.1–3.9`)**. Results were exceptionally strong: **12 of the 13 Phase 2 categories passed core security verification**, confirming robust defenses against GPS/coordinate spoofing, Email OTP & TOTP replay, Ed25519 signature bit-flipping and credential ID mismatch, mass-assignment, negative quantities, 32-bit/64-bit integer overflows, inconsistent RBAC across all 9 admin endpoints, expired/inactive/cross-order coupon reuse, CRLF/null-byte injection, dual-use endpoint ATO, cross-user cart/order IDOR, unverified login workflows, and `PENDING_2FA`/post-suspension authentication state-machine bypasses.
+### Overall Security Posture (Final Assessment)
+Across all 39 categories, **SecureShop demonstrates strong, defense-in-depth application security**. Every classic web and business-logic vulnerability class—including **SQL Injection, Cross-Site Scripting (XSS), CSRF, Directory Traversal, Open Redirects, Encryption Oracles, Infinite Money Loops, Price Tampering, Alternating Coupon Stacking, Email Truncation Escalation, Checkout Workflow Bypass, Ed25519 Signature Tampering, OTP/TOTP Replay, IDOR, Dual-Use Endpoint ATO, State Machine Bypass, and Verbose 500 Stack-Trace Leaks**—is demonstrably mitigated inside the application code with zero Critical findings.
 
-No new Critical or High vulnerabilities were discovered in Phase 2. Minor Low-severity quality/defense-in-depth findings were identified in `admin.py` (negative `total_usage_limit`, missing audit logs and controller-level string length checks), `auth.py` (username enumeration response differential on `/auth/passkey/challenge`, passkey endpoint omitting contextual policy check), and `config.py` (`ENFORCE_BUSINESS_HOURS=False` default). Remediating the two High-severity Phase 1 items (`PT-05`/`PT-06`) remains the top priority before deployment.
+The assessment's primary value for the Blue Team lies in pinpointing **three surgical P1 pre-production fixes** (disabling/gating `/auth/outbox`, removing TOTP display from `verify_2fa.html`, and preserving `otp_locked_until` on Step 1 re-login) alongside **containerization/production hardening steps** (PostgreSQL + Redis rate limiting + HTTPS/TLS with `SESSION_COOKIE_SECURE=true` + `FLASK_ENV=production` under Gunicorn). Once those P1 items are applied, **all 3 High findings drop to Mitigated**.
 
 ---
 
@@ -106,8 +119,8 @@ No new Critical or High vulnerabilities were discovered in Phase 2. Minor Low-se
 - **Engagement Type:** White-Box / Gray-Box Security Assessment (full source code review combined with isolated dynamic verification using Flask's `test_client()` against an in-memory SQLite instance).
 - **Phased Reporting Strategy:**
   - **Phase 1 (v1.0 — Completed):** Vulnerabilities `1–13` (`1.1–1.5`, `2.1–2.8`).
-  - **Phase 2 (v2.0 — This Document):** Vulnerabilities `14–26` (`2.9–2.12`, `3.1–3.9`).
-  - **Phase 3 (v3.0 — Upcoming):** Vulnerabilities `27–39` (`3.10–3.11`, `4.1–4.11`).
+  - **Phase 2 (v2.0 — Completed):** Vulnerabilities `14–26` (`2.9–2.12`, `3.1–3.9`).
+  - **Phase 3 (v3.0 — This Final Release):** Vulnerabilities `27–39` (`3.10–3.11`, `4.1–4.11`).
 
 ---
 
@@ -195,7 +208,7 @@ This assessment combines **OWASP Web Security Testing Guide (WSTG v4.2)**, **OWA
 
 ---
 
-## 12. Vulnerability Summary (Phases 1 & 2: 26 / 39)
+## 12. Vulnerability Summary (Final Complete: 39 / 39)
 
 | ID | Ref | Phase | Vulnerability / Threat Category | Assessment Result | Residual Severity | Residual CVSS v3.1 |
 | :---: | :---: | :---: | :--- | :---: | :---: | :---: |
@@ -225,8 +238,21 @@ This assessment combines **OWASP Web Security Testing Guide (WSTG v4.2)**, **OWA
 | **PT-24** | 3.7 | P2 | Weak Isolation on a Dual-Use Endpoint | **Mitigated (Pass)** | Informational | `0.0` |
 | **PT-25** | 3.8 | P2 | Insufficient Workflow Validation (Full Catalog) | **Mitigated (Pass)** | Informational | `0.0` |
 | **PT-26** | 3.9 | P2 | Authentication Bypass via Flawed State Machine | **Mitigated (Pass)** | Informational | `0.0` |
+| **PT-27** | 3.10 | P3 | Infinite Money Logic Flaw | **Mitigated (Pass)** | Informational | `0.0` |
+| **PT-28** | 3.11 | P3 | Authentication Bypass via Encryption Oracle | **Mitigated (Pass)** | Informational | `0.0` |
+| **PT-29** | 4.1 | P3 | Man-in-the-Middle (MitM) Interception *(HSTS/HttpOnly verified; `SESSION_COOKIE_SECURE` dev default)* | **Partially Mitigated** | **Low** | **`3.7`** |
+| **PT-30** | 4.2 | P3 | Cross-Site Scripting (XSS) *(Auto-escaping & strict `script-src` CSP verified)* | **Mitigated (Pass)** | Informational | `0.0` |
+| **PT-31** | 4.3 | P3 | SQL Injection (SQLi) | **Mitigated (Pass)** | Informational | `0.0` |
+| **PT-32** | 4.4 | P3 | Directory Traversal | **Mitigated (Pass)** | Informational | `0.0` |
+| **PT-33** | 4.5 | P3 | Data Leaks (Response Body Exposure) *(Headers/errors clean; demo outbox & verify-2fa leak via PT-05)* | **Partially Mitigated** | **High** | **`7.5`** |
+| **PT-34** | 4.6 | P3 | Redirect Attack Surface Exposure (Added — Lab 1) | **Mitigated (Pass)** | Informational | `0.0` |
+| **PT-35** | 4.7 | P3 | Input Validation Bypass | **Mitigated (Pass)** | Informational | `0.0` |
+| **PT-36** | 4.8 | P3 | Brute-Force Attacks & Automated Fuzzing *(In-memory single-worker store & PT-05 lockout reset)* | **Partially Mitigated** | **Medium** | **`5.3`** |
+| **PT-37** | 4.9 | P3 | Privilege Escalation & Access Control Bypasses | **Mitigated (Pass)** | Informational | `0.0` |
+| **PT-38** | 4.10 | P3 | Directory Enumeration & Hidden Endpoint Reconnaissance | **Mitigated (Pass)** | Informational | `0.0` |
+| **PT-39** | 4.11 | P3 | Backend Crash Exploitation (`500 Internal Server Error` Probing) *(Dev debug default in `run.py`)* | **Mitigated (Pass)** | Low *(Dev default)* | `2.6` |
 
-**Cumulative Totals (26 / 39 Assessed):** `0 Critical` | `2 High` | `2 Medium` | `8 Low` | `14 Informational / Fully Mitigated`
+**Final Totals (39 / 39 Assessed — 100%):** `0 Critical` | `3 High` | `3 Medium` | `10 Low` | `23 Informational / Fully Mitigated`
 
 ---
 
@@ -244,7 +270,7 @@ Findings are evaluated using **CVSS v3.1 Base Metrics** combined with SecureShop
 
 ---
 
-## 14. Detailed Vulnerability Findings (PT-01 to PT-26)
+## 14. Detailed Vulnerability Findings (PT-01 to PT-39)
 
 ---
 
@@ -1252,6 +1278,444 @@ Findings are evaluated using **CVSS v3.1 Base Metrics** combined with SecureShop
 
 ---
 
+### PT-27 (3.10): Infinite Money Logic Flaw
+
+- **Finding ID:** `PT-27` (Maps to `Vulnerabilities.md` §3.10 & `Requirements.md` `SR-2`, `NFR-4`)
+- **Vulnerability Title:** Infinite Money Logic Flaw
+- **Assessment Status:** **MITIGATED / SECURE (Passed Verification)**
+- **Severity Level:** Informational (`0.0` Residual)
+- **CVSS Score & Vector:** `0.0` Residual
+- **CWE / OWASP Mapping:** `CWE-840` (Business Logic Errors) | `OWASP A04:2021`
+- **Affected Assets:**
+  - `POST /checkout/process` (`secureshop/blueprints/checkout.py:108-246`)
+  - `calculate_cart_summary()` (`secureshop/utils.py:492-564`)
+  - `secureshop/seed.py`
+- **Vulnerability Description:** Infinite money logic flaws occur when a store allows users to buy discounted store-credit gift cards and redeem them at face value, refund discounted orders at their pre-discount subtotal, or submit negative checkout totals that credit the user's balance.
+- **Prerequisites:** Authenticated customer session with store credit and promotional coupons.
+- **Technical Discovery Process:** Audited all registered URL routes (`app.url_map`), seeded product catalog (`seed.py`), coupon discount ceiling (`MAX_CUMULATIVE_DISCOUNT_PERCENT=50`), and checkout balance deduction math.
+- **Validation Approach & Test Conditions:**
+  1. Inspected every registered Flask endpoint for any refund or gift-card redemption route → confirmed zero refund endpoints exist.
+  2. Queried `Product` catalog for any auto-crediting gift card items → confirmed zero gift-card auto-credit products exist.
+  3. Verified cumulative discounts are hard-capped at `50%`, negative quantities are rejected (`400`), and `final_total >= 0.00` is enforced strictly inside `process_checkout()`.
+- **Tools Used:** Python 3.12, Flask `app.url_map` introspection, SQLAlchemy ORM inspector.
+- **Verification Summary (Defensive Proof):** Zero infinite-money arbitrage paths exist in the application.
+- **Observed Results & Evidence:**
+  - `has_refund_route`: **`false`**; `has_giftcard_auto_credit_product`: **`false`**
+  - `max_cumulative_discount_percent`: **`50`**
+- **Business and Technical Impact:** Store credit balances cannot be inflated through circular discount/refund or negative-quantity loops.
+- **Exploitability Analysis:** Not exploitable.
+- **Remediation Recommendations:** If refunds or gift cards are ever introduced in future releases, always refund `order.total_paid` (never `subtotal_amount`) and exclude gift-card SKUs from promotional coupons.
+- **Remediation Implementation Guidance:** No code changes required.
+- **References:** OWASP WSTG-BUSL-06, CWE-840, `ProtectedVuln.md` §3.10.
+
+---
+
+### PT-28 (3.11): Authentication Bypass via Encryption Oracle
+
+- **Finding ID:** `PT-28` (Maps to `Vulnerabilities.md` §3.11 & `Requirements.md` `FR-1.4`)
+- **Vulnerability Title:** Authentication Bypass via Encryption Oracle
+- **Assessment Status:** **MITIGATED / SECURE (Passed Verification)**
+- **Severity Level:** Informational (`0.0` Residual)
+- **CVSS Score & Vector:** `0.0` Residual
+- **CWE / OWASP Mapping:** `CWE-327` (Use of a Broken or Risky Cryptographic Algorithm), `CWE-310` | `OWASP A02:2021`
+- **Affected Assets:**
+  - `create_server_session()` & `load_logged_in_user()` (`secureshop/utils.py:371-453`)
+  - `config.py:12-25`
+- **Vulnerability Description:** Encryption oracle bypasses happen when an application reuses a symmetric cipher (especially deterministic ECB/CBC without authentication) between a user-controllable notification cookie and a `stay_logged_in` authentication cookie, allowing forged session cookies.
+- **Prerequisites:** Existence of a shared encryption oracle endpoint and client-side encrypted identity cookie.
+- **Technical Discovery Process:** Audited `utils.py`, `auth.py`, and `config.py` for custom symmetric ciphers, ECB encryption helpers, or persistent identity cookies.
+- **Validation Approach & Test Conditions:**
+  1. Probed `GET /auth/encrypt-notification` → verified HTTP `404`.
+  2. Attached a synthetic `Cookie: stay_logged_in=forged_token_value` and requested `GET /admin/` → verified the cookie was completely ignored (`302` to `/auth/login`).
+  3. Verified session cookies carry only an opaque 48-byte CSPRNG `session_token` validated server-side against `UserSession`.
+- **Tools Used:** Python 3.12, Flask `test_client()`, static source review.
+- **Verification Summary (Defensive Proof):** Neither an encryption oracle nor client-encrypted identity cookies exist in SecureShop.
+- **Observed Results & Evidence:**
+  - `oracle_endpoint_status`: **`404 Not Found`**
+  - `forged_stay_logged_in_admin_status`: **`302`** (unauthenticated redirect to `/auth/login`)
+  - `session_cookie_httponly`: **`true`**
+- **Business and Technical Impact:** Eliminates cryptographic cookie-forging authentication bypasses.
+- **Exploitability Analysis:** Not exploitable.
+- **Remediation Recommendations:** Continue using opaque CSPRNG server-tracked tokens (`secrets.token_urlsafe(48)`) and configure a persistent random 256-bit `SECRET_KEY` via environment variable in Docker/production.
+- **Remediation Implementation Guidance:** No code changes required (`utils.py:371-398` verified compliant).
+- **References:** OWASP Cryptographic Storage Cheat Sheet, CWE-327, `ProtectedVuln.md` §3.11.
+
+---
+
+### PT-29 (4.1): Man-in-the-Middle (MitM) Interception
+
+- **Finding ID:** `PT-29` (Maps to `Vulnerabilities.md` §4.1)
+- **Vulnerability Title:** Man-in-the-Middle (MitM) Interception — HSTS, `HttpOnly`, `SameSite` & `no-store` Verified; `SESSION_COOKIE_SECURE` Defaults to `false` for Local Dev
+- **Assessment Status:** **PARTIALLY MITIGATED — LOW DEPLOYMENT CONFIGURATION GAP**
+- **Severity Level:** **Low** *(Deployment configuration dependency)*
+- **CVSS Score & Vector:** **`3.7`** (`CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N` — Local network MitM only if deployed over plain HTTP)
+- **CWE / OWASP Mapping:** `CWE-319` (Cleartext Transmission of Sensitive Information), `CWE-614` (Sensitive Cookie in HTTPS Session Without 'Secure' Attribute) | `OWASP A02:2021`
+- **Affected Assets:**
+  - `config.py:21-25` (`SESSION_COOKIE_SECURE` defaults to `"false"`)
+  - `secureshop/__init__.py:72-95` (`Strict-Transport-Security`, `Cache-Control`)
+  - `run.py` (development HTTP server)
+- **Vulnerability Description:** Transmitting credentials or session cookies over unencrypted HTTP or omitting the `Secure` cookie flag exposes sessions to passive eavesdropping or active MitM interception on untrusted networks.
+- **Prerequisites:** Network-level MitM position if the application is deployed over cleartext HTTP without TLS termination.
+- **Technical Discovery Process:** Inspected `config.py`, `apply_security_headers()`, and live HTTP response headers on `/auth/login`.
+- **Validation Approach & Test Conditions:**
+  1. Inspected response headers on `GET /auth/login` for `Strict-Transport-Security` and `Cache-Control`.
+  2. Verified `SESSION_COOKIE_HTTPONLY`, `SESSION_COOKIE_SAMESITE`, and `SESSION_COOKIE_SECURE` defaults in `config.py`.
+- **Tools Used:** Python 3.12, Flask `test_client()`, static configuration audit.
+- **Verification Summary:** Application-layer MitM defenses (`HSTS max-age=31536000; includeSubDomains`, `HttpOnly`, `SameSite=Lax`, and `Cache-Control: no-store` on `/auth`, `/account`, `/admin`, `/checkout`) are all verified active. `SESSION_COOKIE_SECURE` defaults to `false` solely to permit local `http://127.0.0.1:5000` lab evaluation; it must be set to `true` behind HTTPS in Docker/production.
+- **Observed Results & Evidence:**
+  - `Strict-Transport-Security`: **`max-age=31536000; includeSubDomains`**
+  - `Cache-Control` (on `/auth/login`): **`no-store, no-cache, must-revalidate, private`**
+  - `SESSION_COOKIE_HTTPONLY`: **`true`**; `SESSION_COOKIE_SAMESITE`: **`"Lax"`**; `default_session_cookie_secure_env`: **`false`**
+- **Business and Technical Impact:** Secure when deployed behind TLS with `SESSION_COOKIE_SECURE=true`; vulnerable to local-network interception if exposed over plain HTTP in production.
+- **Exploitability Analysis:** Low in local lab; requires network MitM position and HTTP deployment.
+- **Remediation Recommendations:** Set `SESSION_COOKIE_SECURE=true` in production `.env`/Docker config and terminate TLS 1.2/1.3 at a reverse proxy (Nginx/Caddy) redirecting HTTP→HTTPS.
+- **Remediation Implementation Guidance:**
+  ```python
+  # In config.py: default Secure=True whenever FLASK_ENV == "production"
+  SESSION_COOKIE_SECURE = os.environ.get(
+      "SESSION_COOKIE_SECURE",
+      "true" if os.environ.get("FLASK_ENV") == "production" else "false",
+  ).lower() == "true"
+  ```
+- **References:** OWASP Transport Layer Security Cheat Sheet, CWE-319, CWE-614, `ProtectedVuln.md` §4.1.
+
+---
+
+### PT-30 (4.2): Cross-Site Scripting (XSS)
+
+- **Finding ID:** `PT-30` (Maps to `Vulnerabilities.md` §4.2 & `Requirements.md` `SR-8`)
+- **Vulnerability Title:** Cross-Site Scripting (XSS)
+- **Assessment Status:** **MITIGATED / SECURE (Passed Verification; Informational CSP Hygiene Note)**
+- **Severity Level:** Informational (`0.0` Residual)
+- **CVSS Score & Vector:** `0.0` Residual
+- **CWE / OWASP Mapping:** `CWE-79` (Improper Neutralization of Input During Web Page Generation) | `OWASP A03:2021` (Injection)
+- **Affected Assets:**
+  - All 16 Jinja2 templates (`secureshop/templates/**`)
+  - `apply_security_headers()` (`secureshop/__init__.py:76-87` — `Content-Security-Policy`)
+  - `secureshop/templates/admin/dashboard.html:96, 209` (Informational inline `onclick` CSP note)
+- **Vulnerability Description:** Reflected or stored XSS occurs when untrusted user input (such as search queries, product fields, or display names) is interpolated into HTML without contextual escaping.
+- **Prerequisites:** Ability to supply HTML markup in query parameters or form fields.
+- **Technical Discovery Process:** Performed full static scan across all `.html` templates for `|safe` / `| safe` filters and inline event handlers, plus dynamic auto-escaping verification on `GET /?q=...`.
+- **Validation Approach & Test Conditions:**
+  1. Submitted benign HTML markup (`<b>test_tag</b>`) in the catalogue search parameter `q` and verified raw angle brackets were escaped to `&lt;b&gt;test_tag&lt;/b&gt;`.
+  2. Scanned all `.html` templates recursively for `|safe` / `| safe` filters and `onclick=` attributes.
+  3. Verified `Content-Security-Policy` sets `script-src 'self' https://cdn.jsdelivr.net;` (no `'unsafe-inline'`).
+- **Tools Used:** Python 3.12 static scanner, Flask `test_client()`.
+- **Verification Summary (Defensive Proof):** Zero templates use `|safe`, Jinja2 contextual auto-escaping properly encodes all HTML metacharacters, `HttpOnly` protects session cookies, and strict `script-src` CSP blocks inline script execution.
+- **Observed Results & Evidence:**
+  - `raw_html_unescaped_in_catalogue`: **`false`**; `html_properly_escaped_in_catalogue`: **`true`**
+  - `templates_using_safe_filter`: **`[]`** (0 files)
+  - `csp_script_src_strict`: **`true`**
+  - *Informational Audit Finding:* `admin/dashboard.html` contains two legacy `onclick="return confirm(...)"` attributes on delete buttons, which the strict CSP blocks from firing (proving CSP enforcement, while reducing admin delete-confirmation UX). Also `style-src` includes `'unsafe-inline'` and explicit `object-src 'none'` can be added.
+- **Business and Technical Impact:** XSS execution is blocked across both reflected and stored surfaces.
+- **Exploitability Analysis:** Not exploitable.
+- **Remediation Recommendations:** Move the admin delete confirmation prompt out of inline `onclick` into an external `static/js/admin_confirm.js` listener (compliant with `script-src 'self'`) and add `object-src 'none';` explicitly to CSP.
+- **Remediation Implementation Guidance:** Replace inline `onclick` attributes with `data-confirm="Delete user?"` handled via `document.addEventListener("submit", ...)` in an external static script.
+- **References:** OWASP XSS Prevention Cheat Sheet, CWE-79, `ProtectedVuln.md` §4.2.
+
+---
+
+### PT-31 (4.3): SQL Injection (SQLi)
+
+- **Finding ID:** `PT-31` (Maps to `Vulnerabilities.md` §4.3 & `Requirements.md` `SR-8`)
+- **Vulnerability Title:** SQL Injection (SQLi)
+- **Assessment Status:** **MITIGATED / SECURE (Passed Verification)**
+- **Severity Level:** Informational (`0.0` Residual)
+- **CVSS Score & Vector:** `0.0` Residual
+- **CWE / OWASP Mapping:** `CWE-89` (Improper Neutralization of Special Elements used in an SQL Command) | `OWASP A03:2021` (Injection)
+- **Affected Assets:**
+  - All database queries across `secureshop/blueprints/*.py` and `secureshop/utils.py`
+  - `GET /` (`secureshop/blueprints/shop.py:29-54`)
+- **Vulnerability Description:** SQL Injection occurs when user inputs are concatenated directly into raw SQL strings rather than passed through parameterized queries or ORM bind variables.
+- **Prerequisites:** Any user-supplied parameter reaching a database query (`q`, `category`, `identifier`, `coupon_code`, etc.).
+- **Technical Discovery Process:** Conducted exhaustive static scan across all `.py` files in `secureshop/` for `sqlalchemy.text`, `db.session.execute`, `cursor.execute`, or raw SQL f-strings, paired with dynamic metacharacter search testing.
+- **Validation Approach & Test Conditions:**
+  1. Scanned every Python file in `secureshop/` for raw SQL execution primitives → confirmed `0` occurrences.
+  2. Submitted SQL metacharacters (`O'Reilly" -- ;`) in `GET /?q=...` → confirmed clean HTTP `200`, parameterized `LIKE` execution, and zero database errors or unexpected rows.
+- **Tools Used:** Python 3.12 static analyzer, Flask `test_client()`.
+- **Verification Summary (Defensive Proof):** 100% of queries use parameterized SQLAlchemy ORM bindings exclusively.
+- **Observed Results & Evidence:**
+  - `raw_sql_execute_files`: **`[]`** (0 files across the entire codebase)
+  - `special_chars_search_status`: **`200`**; `no_sql_error_in_response`: **`true`**
+- **Business and Technical Impact:** Full immunity to SQL Injection across all application routes.
+- **Exploitability Analysis:** Not exploitable.
+- **Remediation Recommendations:** Maintain ORM-only policy and enforce static linting (e.g., `bandit` rule `B608`) in CI/CD.
+- **Remediation Implementation Guidance:** No code changes required.
+- **References:** OWASP SQL Injection Prevention Cheat Sheet, CWE-89, `ProtectedVuln.md` §4.3.
+
+---
+
+### PT-32 (4.4): Directory Traversal
+
+- **Finding ID:** `PT-32` (Maps to `Vulnerabilities.md` §4.4)
+- **Vulnerability Title:** Directory Traversal
+- **Assessment Status:** **MITIGATED / SECURE (Passed Verification)**
+- **Severity Level:** Informational (`0.0` Residual)
+- **CVSS Score & Vector:** `0.0` Residual
+- **CWE / OWASP Mapping:** `CWE-22` (Improper Limitation of a Pathname to a Restricted Directory) | `OWASP A01:2021`
+- **Affected Assets:**
+  - `GET /datasheet/<filename>` (`secureshop/blueprints/shop.py:93-102`)
+  - `safe_resolve_path()` (`secureshop/utils.py:112-123`)
+- **Vulnerability Description:** Directory traversal occurs when user-supplied filenames containing parent-directory segments (`..`, `/`, `\`) escape the intended static file root and expose sensitive application files (e.g., `config.py`, `.env`, or database files).
+- **Prerequisites:** Access to any file-download endpoint accepting a filename parameter.
+- **Technical Discovery Process:** Audited `safe_resolve_path()` and `download_datasheet()`, and executed unit + HTTP route boundary checks.
+- **Validation Approach & Test Conditions:**
+  1. Unit-tested `safe_resolve_path()` with parent directory segments (`..`, `../config.py`, `..\config.py`, and empty string) → verified all returned `None`.
+  2. Probed `GET /datasheet/..%2Fconfig.py` and `GET /datasheet/nonexistent_spec.txt` via HTTP → verified HTTP `404 Not Found`.
+- **Tools Used:** Python 3.12, Flask `test_client()`.
+- **Verification Summary (Defensive Proof):** Both character-level filtering (`/` / `\` / `..` rejected) and post-resolution canonical parent checking (`candidate.parent == base_dir.resolve()`) strictly confine downloads to `static/datasheets/`.
+- **Observed Results & Evidence:**
+  - `safe_resolve_path_all_blocked`: **`true`** (`dotdot_parent`, `nested_parent`, `backslash_parent`, `empty_name` all rejected)
+  - `encoded_parent_route_status`: **`404`**; `missing_datasheet_status`: **`404`**
+- **Business and Technical Impact:** Eliminates arbitrary local file read via datasheet downloads.
+- **Exploitability Analysis:** Not exploitable.
+- **Remediation Recommendations:** Maintain `safe_resolve_path()` (or `werkzeug.security.safe_join`) for any future file-serving routes.
+- **Remediation Implementation Guidance:** No code changes required (`utils.py:112-123` verified compliant).
+- **References:** OWASP Path Traversal Prevention, CWE-22, `ProtectedVuln.md` §4.4.
+
+---
+
+### PT-33 (4.5): Data Leaks (Response Body Exposure)
+
+- **Finding ID:** `PT-33` (Maps to `Vulnerabilities.md` §4.5 & `Requirements.md` `NFR-1`)
+- **Vulnerability Title:** Data Leaks (Response Body Exposure) — Headers, Templates & Error Pages Clean; Residual Auth Artifact Leak via Demo Outbox & `verify_2fa.html`
+- **Assessment Status:** **PARTIALLY MITIGATED — HIGH RESIDUAL EXPOSURE (Cross-Referenced to PT-05)**
+- **Severity Level:** **High** *(Driven by unauthenticated `/auth/outbox` and `verify_2fa.html` TOTP display)*
+- **CVSS Score & Vector:** **`7.5`** (`CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N` — Unauthenticated read of OTPs and verification links via `/auth/outbox`)
+- **CWE / OWASP Mapping:** `CWE-200` (Exposure of Sensitive Information to an Unauthorized Actor), `CWE-209` (Generation of Error Message Containing Sensitive Information — Passed) | `OWASP A01:2021`, `A05:2021`
+- **Affected Assets:**
+  - *Passed:* `secureshop/__init__.py:91-93`, `templates/base.html`, `templates/auth/login.html`, `templates/errors/*`
+  - *Residual Gap:* `GET /auth/outbox` (`secureshop/blueprints/auth.py:520-524`) & `secureshop/templates/auth/verify_2fa.html:29-33`
+- **Vulnerability Description:** Evaluates whether HTTP headers, HTML comments, error pages, backup endpoints, or UI helpers expose sensitive credentials, tokens, stack traces, or server software versions.
+- **Prerequisites:** Unauthenticated HTTP access to public endpoints.
+- **Technical Discovery Process:** Audited HTTP response headers, HTML bodies, removed debug routes, and all routes returning database records.
+- **Validation Approach & Test Conditions:**
+  1. Verified `Server` and `X-Powered-By` headers are absent on `GET /`.
+  2. Verified hardcoded demo credentials (`AdminPass123!`) do not appear in `/` or `/auth/login`.
+  3. Verified `/backup` and `/api/debug/vars` return `404`.
+  4. Cross-checked `PT-05` findings on `/auth/outbox` and `/auth/verify-2fa`.
+- **Tools Used:** Python 3.12, Flask `test_client()`.
+- **Verification Summary:** Banners, debug comments, backup endpoints, error traces, and hardcoded template passwords are **all cleanly removed**. However, the unauthenticated `/auth/outbox` page and the demo helper box on `/auth/verify-2fa` leak live 2FA OTPs, verification links, and TOTP secrets in response bodies until disabled for production.
+- **Observed Results & Evidence:**
+  - `server_header_present`: **`false`**; `x_powered_by_present`: **`false`**
+  - `hardcoded_admin_pw_in_home`: **`false`**; `hardcoded_admin_pw_in_login`: **`false`**
+  - `backup_route_status`: **`404`**; `debug_vars_route_status`: **`404`**
+  - *Cross-ref `PT-05`:* `/auth/outbox` returns HTTP `200` with plaintext OTPs unauthenticated; `/auth/verify-2fa` renders `totp_secret` and `current_totp`.
+- **Business and Technical Impact:** Applying the `PT-05` remediation immediately eliminates all sensitive response-body leaks.
+- **Exploitability Analysis:** Trivial for `/auth/outbox` while left enabled without authentication; Not Exploitable for all other response surfaces.
+- **Remediation Recommendations:** Apply `PT-05` P1 fixes (disable `/auth/outbox` by default via env flag & remove TOTP secret/code rendering from `verify_2fa.html` and `profile.html` post-enrollment).
+- **Remediation Implementation Guidance:** See `PT-05` code guidance in Section 14.
+- **References:** OWASP Information Exposure, CWE-200, `ProtectedVuln.md` §4.5.
+
+---
+
+### PT-34 (4.6): Redirect Attack Surface Exposure (Added — Lab 1)
+
+- **Finding ID:** `PT-34` (Maps to `Vulnerabilities.md` §4.6)
+- **Vulnerability Title:** Redirect Attack Surface Exposure
+- **Assessment Status:** **MITIGATED / SECURE (Passed Verification)**
+- **Severity Level:** Informational (`0.0` Residual)
+- **CVSS Score & Vector:** `0.0` Residual
+- **CWE / OWASP Mapping:** `CWE-601` (URL Redirection to Untrusted Site / Open Redirect) | `OWASP A01:2021`
+- **Affected Assets:**
+  - `is_safe_redirect_url()` & `safe_redirect_target()` (`secureshop/utils.py:91-109`)
+  - `POST /auth/login`, `POST /auth/verify-2fa`, `POST /newsletter/subscribe`
+- **Vulnerability Description:** Unvalidated `next` or `url` redirect parameters allow attackers to send victims through trusted SecureShop URLs onto external phishing or malicious destinations.
+- **Prerequisites:** Any endpoint performing a 302 redirect from user input.
+- **Technical Discovery Process:** Audited every `redirect(...)` call across all 6 blueprints and unit-tested `is_safe_redirect_url()` edge cases.
+- **Validation Approach & Test Conditions:**
+  1. Tested `is_safe_redirect_url()` against `https://example.org/phish`, protocol-relative `//example.org/phish`, backslash `/\example.org/phish`, `javascript:void(0)`, and legitimate internal path `/account/`.
+  2. Verified `GET /redirect` returns `404`.
+  3. Cross-referenced `PT-12` live test on `/newsletter/subscribe` confirming external `next` values fallback to `/`.
+- **Tools Used:** Python 3.12, Flask `test_client()`.
+- **Verification Summary (Defensive Proof):** Every redirect target across the application is restricted strictly to single-slash relative internal paths with empty `scheme` and `netloc`.
+- **Observed Results & Evidence:**
+  - `all_redirect_checks_passed`: **`true`** (4 malicious formats blocked, `/account/` permitted)
+  - `open_redirect_route_status`: **`404 Not Found`**
+- **Business and Technical Impact:** Eliminates open-redirect phishing relay risks.
+- **Exploitability Analysis:** Not exploitable.
+- **Remediation Recommendations:** Maintain `safe_redirect_target()` on all future redirect parameters.
+- **Remediation Implementation Guidance:** No code changes required (`utils.py:91-109` verified compliant).
+- **References:** OWASP Unvalidated Redirects & Forwards Cheat Sheet, CWE-601, `ProtectedVuln.md` §4.6.
+
+---
+
+### PT-35 (4.7): Input Validation Bypass
+
+- **Finding ID:** `PT-35` (Maps to `Vulnerabilities.md` §4.7 & `Requirements.md` `SR-3`)
+- **Vulnerability Title:** Input Validation Bypass
+- **Assessment Status:** **MITIGATED / SECURE (Passed Customer Attack Surface; Admin CRUD Notes in PT-19/PT-23)**
+- **Severity Level:** Informational (`0.0` Residual on public/customer routes; Low admin notes already tracked in `PT-19` & `PT-23`)
+- **CVSS Score & Vector:** `0.0` Residual
+- **CWE / OWASP Mapping:** `CWE-20` (Improper Input Validation), `CWE-602` | `OWASP A03:2021`, `A04:2021`
+- **Affected Assets:**
+  - `POST /auth/register`, `POST /account/update-profile`, `POST /cart/add/<id>`, `POST /cart/update/<id>`, `POST /checkout/apply-coupon`, `POST /newsletter/subscribe`
+- **Vulnerability Description:** Occurs when validation exists only in HTML5 browser attributes (`minlength="8"`, `min="1"`, `maxlength="254"`, `required`) and is omitted on the backend, allowing direct HTTP clients to bypass constraints.
+- **Prerequisites:** Direct HTTP request bypassing client HTML5 validation.
+- **Technical Discovery Process:** Submitted direct `test_client()` POST requests violating every client-side HTML constraint across auth, account, cart, and checkout endpoints.
+- **Validation Approach & Test Conditions:**
+  1. Sent 3-character password (`"123"`) and 1-character username (`"x"`) directly to `POST /auth/register` → verified HTTP `400`.
+  2. Combined with `PT-03` (overlong email `400`), `PT-18` (mass assignment blocked), `PT-19`/`PT-22` (negative/overflow quantities `400`), and `PT-23` (CRLF/null-byte/overlong display name/coupon `400`).
+- **Tools Used:** Python 3.12, Flask `test_client()`.
+- **Verification Summary (Defensive Proof):** Every public and customer-facing validation constraint is rigorously enforced server-side.
+- **Observed Results & Evidence:**
+  - `short_password_rejected_status`: **`400`**; `short_username_rejected_status`: **`400`**
+- **Business and Technical Impact:** Client-side HTML bypass cannot inject malformed or constraint-violating customer data.
+- **Exploitability Analysis:** Not exploitable on public/customer routes.
+- **Remediation Recommendations:** Close the remaining admin-only CRUD max-length and positive `total_usage_limit` checks tracked in `PT-19` and `PT-23`.
+- **Remediation Implementation Guidance:** See `PT-19` and `PT-23` guidance in Section 14.
+- **References:** OWASP Input Validation Cheat Sheet, CWE-20, `ProtectedVuln.md` §4.7.
+
+---
+
+### PT-36 (4.8): Brute-Force Attacks & Automated Fuzzing
+
+- **Finding ID:** `PT-36` (Maps to `Vulnerabilities.md` §4.8 & `Requirements.md` `SR-6`)
+- **Vulnerability Title:** Brute-Force Attacks & Automated Fuzzing — Sliding-Window Rate Limiter & Account Lockouts Verified; In-Memory Single-Worker Store Limitation
+- **Assessment Status:** **PARTIALLY MITIGATED — MEDIUM ARCHITECTURAL RESIDUAL GAP**
+- **Severity Level:** **Medium** *(Multi-worker containerization caveat + linked `PT-05` Step-1 lockout reset)*
+- **CVSS Score & Vector:** **`5.3`** (`CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N` — Rate limit dilution across multi-worker processes / memory growth over time)
+- **CWE / OWASP Mapping:** `CWE-307` (Improper Restriction of Excessive Authentication Attempts), `CWE-770` (Allocation of Resources Without Limits) | `OWASP A07:2021`
+- **Affected Assets:**
+  - `_RATE_LIMIT_STORE` & `check_rate_limit()` (`secureshop/utils.py:40, 149-165`)
+  - `before_request_security_guard()` (`secureshop/__init__.py:38-43`)
+  - `POST /auth/login` & `POST /auth/verify-2fa` (`secureshop/blueprints/auth.py`)
+- **Vulnerability Description:** Evaluates whether automated password guessing, OTP brute-forcing, and endpoint fuzzing are throttled by both IP-level rate limits and account-level lockouts.
+- **Prerequisites:** High-frequency automated requests from one or more IPs.
+- **Technical Discovery Process:** Verified active sliding-window throttling dynamically and inspected `_RATE_LIMIT_STORE` storage architecture for multi-worker Docker readiness.
+- **Validation Approach & Test Conditions:**
+  1. Enabled `ENFORCE_RATE_LIMIT_IN_TESTS=True` with `GLOBAL_RATE_LIMIT_PER_MIN=5` and issued 6 rapid requests to `/healthz` → confirmed `[200, 200, 200, 200, 200, 429]`.
+  2. Cross-referenced `PT-05` (5 OTP failures → `429`) and `PT-06` (5 login failures → `429`).
+  3. Audited `_RATE_LIMIT_STORE` (`utils.py:40`) for multi-process state sharing and stale-key eviction.
+- **Tools Used:** Python 3.12, Flask `test_client()`.
+- **Verification Summary:** Single-process global (`120/min`) and per-endpoint (`login: 20/min`, `verify_2fa: 10/min`, `register: 10/5min`) rate limits and account lockouts work accurately (`429`). Two architectural residual gaps exist for production/Docker: (1) `_RATE_LIMIT_STORE` is an in-memory dictionary (resets on restart and does not synchronize across multiple Gunicorn workers); (2) stale `(ip, bucket)` keys are never pruned, allowing slow memory growth under distributed IP fuzzing; plus (3) `PT-05` Gap C clears 2FA lockout on Step-1 re-login.
+- **Observed Results & Evidence:**
+  - `global_rate_limit_6_reqs_statuses`: **`[200, 200, 200, 200, 200, 429]`**
+  - `rate_limit_triggered_429`: **`true`**
+- **Business and Technical Impact:** Effective for single-process deployments; multi-worker Docker deployments without Redis would multiply effective per-IP quotas by the worker count.
+- **Exploitability Analysis:** Medium in multi-worker production without Redis; Low in single-process local deployment (once `PT-05` Gap C is patched).
+- **Remediation Recommendations:**
+  1. Migrate rate limiting to **Redis-backed `Flask-Limiter`** (as recommended in `SystemComponents.md`) when containerizing with Docker Compose.
+  2. Until Redis is added, prune empty expired keys from `_RATE_LIMIT_STORE` and fix `PT-05` Gap C.
+- **Remediation Implementation Guidance:**
+  ```python
+  # Quick memory-hygiene guard in check_rate_limit() (utils.py):
+  if len(_RATE_LIMIT_STORE) > 10000:
+      expired_keys = [k for k, v in _RATE_LIMIT_STORE.items() if not v or v[-1] <= cutoff]
+      for k in expired_keys:
+          _RATE_LIMIT_STORE.pop(k, None)
+  ```
+- **References:** OWASP Blocking Brute Force Attacks, CWE-307, `SystemComponents.md`, `ProtectedVuln.md` §4.8.
+
+---
+
+### PT-37 (4.9): Privilege Escalation & Access Control Bypasses
+
+- **Finding ID:** `PT-37` (Maps to `Vulnerabilities.md` §4.9 & `Requirements.md` `SR-4`, `SR-8`)
+- **Vulnerability Title:** Privilege Escalation & Access Control Bypasses
+- **Assessment Status:** **MITIGATED / SECURE (Passed Verification)**
+- **Severity Level:** Informational (`0.0` Residual)
+- **CVSS Score & Vector:** `0.0` Residual
+- **CWE / OWASP Mapping:** `CWE-285` (Improper Authorization), `CWE-352` (Cross-Site Request Forgery) | `OWASP A01:2021`
+- **Affected Assets:**
+  - `before_request_security_guard()` (`secureshop/__init__.py:49-59`)
+  - `admin_required()` (`secureshop/utils.py:466-486`)
+  - `POST /auth/logout` (`secureshop/blueprints/auth.py:501-509`)
+- **Vulnerability Description:** Access control bypasses include proxy-header spoofing (`X-Original-URL`, `X-Rewrite-URL`), privilege cookies (`admin_override=true`), hidden unauthenticated admin consoles, GET-based state-changing actions, and missing CSRF tokens.
+- **Prerequisites:** Unauthenticated or low-privilege HTTP client.
+- **Technical Discovery Process:** Probed header/cookie overrides, HTTP verb tampering on logout, CSRF omission on POST, and hidden console paths.
+- **Validation Approach & Test Conditions:**
+  1. Sent `GET /admin/` with `X-Original-URL: /admin` and `X-Rewrite-URL: /admin` headers → verified `302` redirect to login (and `403` for authenticated `alice`, verified in `PT-20`).
+  2. Sent `GET /admin/` with `Cookie: admin_override=true` → verified `302` redirect.
+  3. Sent `GET /auth/logout` → verified `405 Method Not Allowed` (`POST`-only enforced).
+  4. Sent `POST /auth/logout` without `csrf_token` → verified `400 Bad Request` (global CSRF guard).
+  5. Probed `GET /admin-console-hidden` → verified `404 Not Found`.
+- **Tools Used:** Python 3.12, Flask `test_client()`.
+- **Verification Summary (Defensive Proof):** Every tested privilege-escalation, header-override, CSRF, and HTTP-method bypass failed cleanly.
+- **Observed Results & Evidence:**
+  - `x_original_url_anon_status`: **`302`**; `admin_override_cookie_status`: **`302`**
+  - `get_logout_method_status`: **`405 Method Not Allowed`**
+  - `post_without_csrf_status`: **`400 Bad Request`**
+  - `hidden_admin_console_status`: **`404 Not Found`**
+- **Business and Technical Impact:** Strong enforcement of vertical and horizontal access control across all endpoints.
+- **Exploitability Analysis:** Not exploitable.
+- **Remediation Recommendations:** Maintain global `before_request` CSRF validation and server-side DB role checks.
+- **Remediation Implementation Guidance:** No code changes required.
+- **References:** OWASP Authorization & CSRF Prevention Cheat Sheets, CWE-285, CWE-352, `ProtectedVuln.md` §4.9.
+
+---
+
+### PT-38 (4.10): Directory Enumeration & Hidden Endpoint Reconnaissance
+
+- **Finding ID:** `PT-38` (Maps to `Vulnerabilities.md` §4.10)
+- **Vulnerability Title:** Directory Enumeration & Hidden Endpoint Reconnaissance
+- **Assessment Status:** **MITIGATED / SECURE (Passed Verification; Demo `/auth/outbox` Cross-Referenced to PT-05)**
+- **Severity Level:** Informational (`0.0` Residual on recon endpoints; `/auth/outbox` already rated High under `PT-05` & `PT-33`)
+- **CVSS Score & Vector:** `0.0` Residual
+- **CWE / OWASP Mapping:** `CWE-538` (Insertion of Sensitive Information into Externally-Accessible File or Directory), `CWE-215` | `OWASP A05:2021` (Security Misconfiguration)
+- **Affected Assets:**
+  - `GET /robots.txt`, `GET /healthz` (`secureshop/__init__.py:105-112`)
+  - Sensitive path probes (`/backup`, `/.git/config`, `/.env`, `/api/debug/vars`, `/admin-console-hidden`, `/phpinfo.php`)
+- **Vulnerability Description:** Exposed `robots.txt` disallow lists, backup archives, `.git` metadata, `.env` files, or forgotten debug routes give attackers a blueprint of internal admin panels and credentials.
+- **Prerequisites:** Unauthenticated HTTP access.
+- **Technical Discovery Process:** Inspected `/robots.txt`, `/healthz`, full `app.url_map`, and probed common sensitive filenames.
+- **Validation Approach & Test Conditions:**
+  1. Requested `GET /robots.txt` → confirmed minimal `User-agent: *\nAllow: /` with zero sensitive path disclosures.
+  2. Requested `GET /healthz` → confirmed minimal `{"status": "ok"}` with zero version/DB metadata.
+  3. Probed 6 common reconnaissance paths (`/backup`, `/.git/config`, `/.env`, `/api/debug/vars`, `/admin-console-hidden`, `/phpinfo.php`) → verified all returned `404`.
+- **Tools Used:** Python 3.12, Flask `test_client()`.
+- **Verification Summary (Defensive Proof):** Zero hidden debug endpoints, backup dumps, or sensitive `/robots.txt` disclosures exist.
+- **Observed Results & Evidence:**
+  - `robots_txt_body`: `"User-agent: *\nAllow: /"`
+  - `healthz_body`: `{"status": "ok"}`
+  - `all_common_sensitive_paths_404`: **`true`** (all 6 probes returned `404`)
+- **Business and Technical Impact:** Minimizes external reconnaissance surface.
+- **Exploitability Analysis:** Not exploitable.
+- **Remediation Recommendations:** Ensure `.gitignore` and future `.dockerignore` continue excluding `.env` and `instance/*.db`, and gate `/auth/outbox` per `PT-05`.
+- **Remediation Implementation Guidance:** No code changes required for `/robots.txt` or `/healthz`.
+- **References:** OWASP WSTG-INFO-03, CWE-538, `ProtectedVuln.md` §4.10.
+
+---
+
+### PT-39 (4.11): Backend Crash Exploitation (`500 Internal Server Error` Probing)
+
+- **Finding ID:** `PT-39` (Maps to `Vulnerabilities.md` §4.11 & `Requirements.md` `NFR-1`)
+- **Vulnerability Title:** Backend Crash Exploitation (`500 Internal Server Error` Probing)
+- **Assessment Status:** **MITIGATED / SECURE (Passed Runtime Handler Checks; Low Dev-Mode Default Note in `run.py`)**
+- **Severity Level:** Low *(Deployment note: `run.py:9` defaults `FLASK_ENV` to `"development"` → `debug=True` if unset)*
+- **CVSS Score & Vector:** `2.6` (`CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N` — Applies only if `run.py` is launched directly in production without setting `FLASK_ENV=production`)
+- **CWE / OWASP Mapping:** `CWE-209` (Information Exposure Through an Error Message), `CWE-755` (Improper Handling of Exceptional Conditions), `CWE-489` (Active Debug Code) | `OWASP A05:2021`
+- **Affected Assets:**
+  - Global error handlers (`secureshop/__init__.py:115-143`, `templates/errors/500.html`)
+  - `config.py:28` (`MAX_CONTENT_LENGTH = 2 MB`), `shop.py:23-56`
+  - `run.py:9` (`debug = os.environ.get("FLASK_ENV", "development") == "development"`)
+- **Vulnerability Description:** Sending malformed pagination, extreme numbers, oversized bodies, or unexpected types can crash unprotected backends, leaking full Python stack traces, database queries, local file paths, or interactive debuggers.
+- **Prerequisites:** HTTP access to public endpoints.
+- **Technical Discovery Process:** Tested malformed query parameters on `/`, triggered a controlled unhandled `RuntimeError` inside an isolated non-debug Flask test app to inspect the global `500` handler, and audited `run.py`.
+- **Validation Approach & Test Conditions:**
+  1. Sent `/?page=0`, `/?page=-99`, `/?page=abc`, and `/?min_price=not_a_decimal&max_price=9999999999999999999999999` → confirmed all returned graceful HTTP `200 OK` without errors.
+  2. Triggered an unhandled `RuntimeError("Simulated internal database driver error")` on a fresh test app (`TESTING=False`, `PROPAGATE_EXCEPTIONS=False`) → confirmed HTTP `500` rendered generic `500.html` with **zero** traceback or internal message leaked.
+  3. Verified `MAX_CONTENT_LENGTH` caps payloads at `2,097,152` bytes (2 MB).
+  4. Audited `run.py:9` and noted `FLASK_ENV` defaults to `"development"` (enabling Flask `debug=True` unless overridden).
+- **Tools Used:** Python 3.12, Flask `test_client()`.
+- **Verification Summary:** Error handling, DB session rollback on failure, input bounds, and payload size caps are **fully effective** and leak zero stack traces. In production/Docker, change `run.py` to default `FLASK_ENV` to `"production"` (safe-by-default) and serve via Gunicorn.
+- **Observed Results & Evidence:**
+  - `page_zero_status`: **`200`**; `page_neg_status`: **`200`**; `page_alpha_status`: **`200`**; `bad_price_status`: **`200`**
+  - `error_500_status`: **`500`**; `error_500_leaks_traceback_or_msg`: **`false`**
+  - `max_content_length_bytes`: **`2097152`** (2 MB)
+- **Business and Technical Impact:** Prevents stack-trace disclosure and crash-based reconnaissance; defaulting `debug=False` eliminates accidental Werkzeug debugger exposure in production.
+- **Exploitability Analysis:** Error handlers are **Not Exploitable** in production mode; `run.py` dev default is a Low deployment hardening item.
+- **Remediation Recommendations:** Change `run.py:9` to `debug = os.environ.get("FLASK_DEBUG", "false").lower() == "true"` (default `False`) and run under `gunicorn -w 4 "secureshop:create_app()"` in Docker.
+- **Remediation Implementation Guidance:**
+  ```python
+  # In run.py (fail-safe default):
+  debug = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
+  app.run(host=host, port=port, debug=debug)
+  ```
+- **References:** OWASP Error Handling Cheat Sheet, CWE-209, CWE-489, `ProtectedVuln.md` §4.11.
+
+---
+
 ## 15. Attack Scenarios & Conceptual Risk Chains
 
 Rather than evaluating weaknesses in isolation, Phase 1 analyzed how discovered residual gaps interact conceptually across SecureShop's authentication boundary:
@@ -1268,34 +1732,39 @@ Rather than evaluating weaknesses in isolation, Phase 1 analyzed how discovered 
    - *Conceptual Flow:* Even if `ENFORCE_BUSINESS_HOURS=True` and strict `ALLOWED_REGIONS` are configured for `/auth/login`, `/auth/passkey/verify` currently creates a session without invoking `check_context_access_policy(user)`. An adversary possessing a stolen enrolled passkey device (or authenticating off-hours/out-of-region) would bypass contextual geofencing and business-hours restrictions.
    - *Breaking the Chain:* Adding `check_context_access_policy(user)` inside `passkey_verify()` unifies contextual enforcement across all authentication mechanisms.
 
-4. **Blocked Chains D & E — Commerce Fraud (`PT-01` + `PT-02` + `PT-04` + `PT-19` + `PT-21` + `PT-22`) & Auth State/IDOR Chains (`PT-16` + `PT-17` + `PT-20` + `PT-24` + `PT-26`):**
-   - *Verified Blocked:* Combined commerce tampering (client price override + negative/int32-overflow quantities + expired/alternating coupons + direct confirmation replay) and identity bypass attempts (`PENDING_2FA` step-skipping + OTP/TOTP replay + Ed25519 bit-flipping + cross-user cart/order IDOR + all 9 admin RBAC endpoints) failed deterministically at every layer.
+4. **Risk Chain D — Multi-Worker Rate Limit Dilution + Lockout Reset (`PT-36` + `PT-05`):**
+   - *Conceptual Flow:* In a multi-worker containerized deployment without Redis, `_RATE_LIMIT_STORE` (`PT-36`) tracks per-IP quotas separately inside each worker process, multiplying allowed login/2FA attempts by the worker count. Combined with Step-1 re-login clearing `otp_locked_until` (`PT-05` Gap C), brute-force resistance would degrade significantly under horizontal scaling.
+   - *Breaking the Chain:* Moving rate limiting to Redis-backed `Flask-Limiter` and enforcing `otp_locked_until` inside `login()` restores strict global throttling across all workers.
+
+5. **Blocked Chains E & F — Full Commerce Fraud (`PT-01`, `PT-02`, `PT-04`, `PT-19`, `PT-21`, `PT-22`, `PT-27`) & Web Injection / Access Bypass Chains (`PT-28`, `PT-30`, `PT-31`, `PT-32`, `PT-34`, `PT-37`, `PT-38`, `PT-39`):**
+   - *Verified Blocked:* Combined commerce tampering (price override + negative/overflow quantities + alternating/expired coupons + infinite-money probes + direct confirmation bypass) and web attack chains (SQLi + XSS + CSRF + directory traversal + open redirect + encryption oracle + header/cookie RBAC bypass + 500 stack-trace probing) were deterministically blocked at every layer.
 
 ---
 
 ## 16. Security Controls Assessment
 
-| Security Domain | Maturity Rating (Through Phase 2) | Summary Evaluation |
+| Security Domain | Final Maturity Rating | Summary Evaluation (39 / 39 Categories) |
 | :--- | :---: | :--- |
-| **Server-Side Pricing & Commerce Logic** | **Strong** | Authoritative DB pricing, strict integer bounds (`1..99`), `NaN`/overflow handling, deduplicated coupons, `50%` cumulative cap, cross-order usage limits, and verified confirmation state machine all passed. |
-| **Input Validation & RBAC** | **Strong** | Strict RFC email/CRLF/null-byte validation (`400`) and uniform `g.user.role == 'admin'` RBAC across all 9 admin routes (`403`) passed cleanly; minor admin controller length & audit-logging consistency improvements noted. |
-| **Password, Keystroke Privacy & Passkeys** | **Strong** | Salted `bcrypt` (cost 12), zero raw keystroke capture/leakage, single-use Ed25519 challenge verification, and credential ownership binding all passed; minor `/auth/passkey/challenge` username-enumeration fix recommended. |
-| **Authentication State Machine & Isolation** | **Strong** | `PENDING_2FA → AUTHENTICATED` gating, immediate suspension revocation, dual-use endpoint isolation, cross-user cart/order IDOR blocks, and session rotation on password change all passed. |
-| **Multi-Factor Authentication (MFA)** | **Needs Hardening** | Core architecture (signed server state machine, hashed 6-digit single-use OTP, monotonic no-replay TOTP) passed, **but** demo TOTP disclosure (`verify_2fa.html`), unauthenticated `/auth/outbox`, and Step-1 lockout reset (`PT-05`) must be fixed before production. |
-| **Behavioral & Contextual Defense** | **Moderate** | Z-score/paste detection, profile-poisoning defense, GPS/header-spoofing resistance, and server UTC clock logic verified; requires telemetry-omission flagging, per-user `allowed_region` enforcement, real GeoIP2 lookup, and contextual check on `/auth/passkey/verify`. |
-| **HTTP Security Headers & CSRF** | **Strong** | Global CSRF protection, `CSP`, `HSTS`, `X-Frame-Options: DENY`, `Permissions-Policy: geolocation=()`, `nosniff`, and `no-store` headers verified active. |
+| **Server-Side Pricing, Coupons & Checkout** | **Strong** | Authoritative DB pricing, strict integer bounds (`1..99`), `NaN`/overflow handling, deduplicated coupons, `50%` cap, cross-order limits, zero infinite-money paths, and verified ACID order confirmation state machine all passed. |
+| **Injection, XSS, Traversal & Redirects** | **Strong** | 100% parameterized SQLAlchemy ORM (0 raw SQL files), zero `\| safe` templates + strict `script-src` CSP, canonicalized `safe_resolve_path()`, and relative-only `safe_redirect_target()` all passed cleanly. |
+| **Access Control, CSRF & Session Isolation** | **Strong** | Global anti-CSRF (`400`), `POST`-only logout (`405` on GET), uniform `g.user.role == 'admin'` RBAC across all 9 admin routes (`403`), header/cookie override immunity, `PENDING_2FA → AUTHENTICATED` gating, immediate suspension revocation, cross-user IDOR blocks, and opaque CSPRNG server tokens all passed. |
+| **Password, Keystroke Privacy & Passkeys** | **Strong** | Salted `bcrypt` (cost 12), zero raw keystroke capture/leakage, single-use Ed25519 signature verification, and credential ownership binding all passed; minor `/auth/passkey/challenge` enumeration & Passkey UI wiring items noted. |
+| **Reconnaissance & Error Handling** | **Strong** | Minimal `/robots.txt` & `/healthz`, stripped server banners, zero backup/debug routes, `2 MB` payload cap, and non-leaking `400/403/404/429/500` error pages all passed; change `run.py` to default `debug=False`. |
+| **Multi-Factor Authentication & Data Exposure** | **Needs Pre-Prod Hardening** | Core MFA architecture (signed state machine, hashed 6-digit single-use OTP, monotonic no-replay TOTP) passed, **but** demo TOTP disclosure (`verify_2fa.html`), unauthenticated `/auth/outbox`, and Step-1 lockout reset (`PT-05`/`PT-06`/`PT-33`) must be disabled/fixed prior to production deployment. |
+| **Behavioral, Contextual & Throttling Controls** | **Moderate** | Z-score/paste detection, profile-poisoning defense, GPS/header-spoofing resistance, server UTC clock logic, and sliding-window `429` throttling verified; requires telemetry-omission flagging, per-user `allowed_region` enforcement, GeoIP2, contextual check on `/auth/passkey/verify`, and Redis-backed rate limiting for multi-worker Docker deployments. |
+| **Transport & Deployment Readiness** | **Moderate (Dev-Ready)** | `HSTS`, `HttpOnly`, `SameSite=Lax`, and `Cache-Control: no-store` active; requires HTTPS termination + `SESSION_COOKIE_SECURE=true` + PostgreSQL + `FLASK_ENV=production` in Docker deployment. |
 
 ---
 
-## 17. Overall Testing Results (Phases 1 & 2)
+## 17. Overall Testing Results (Final Complete: 39 / 39)
 
-| Metric | Phase 1 (1–13) | Phase 2 (14–26) | Cumulative (1–26 of 39) |
-| :--- | :---: | :---: | :---: |
-| Vulnerability Categories Targeted | `13` | `13` | `26 / 39` (`66.7%`) |
-| Categories Fully Verified & Mitigated | `8` (`61.5%`) | `12` (`92.3%`) | **`20 / 26` (`76.9%`)** |
-| Categories Partially Mitigated (Residual Findings) | `5` (`38.5%`) | `1` (`7.7%`) | **`6 / 26` (`23.1%`)** |
-| Unmitigated Critical Vulnerabilities | `0` | `0` | **`0`** |
-| Remaining Categories for Phase 3 (v3.0) | — | — | `13` (`3.10–3.11`, `4.1–4.11`) |
+| Metric | Phase 1 (1–13) | Phase 2 (14–26) | Phase 3 (27–39) | Final Total (1–39) |
+| :--- | :---: | :---: | :---: | :---: |
+| Vulnerability Categories Targeted | `13` | `13` | `13` | **`39 / 39` (`100%`)** |
+| Categories Fully Verified & Mitigated | `8` (`61.5%`) | `12` (`92.3%`) | `10` (`76.9%`) | **`30 / 39` (`76.9%`)** |
+| Categories Partially Mitigated (Residual Gaps) | `5` (`38.5%`) | `1` (`7.7%`) | `3` (`23.1%`) | **`9 / 39` (`23.1%`)** |
+| Unmitigated Critical Vulnerabilities | `0` | `0` | `0` | **`0`** |
+| Residual Severity Tally (`High / Med / Low / Info`) | `2 / 2 / 3 / 6` | `0 / 0 / 5 / 8` | `1 / 1 / 2 / 9` | **`3 / 3 / 10 / 23`** |
 
 ---
 
@@ -1303,31 +1772,34 @@ Rather than evaluating weaknesses in isolation, Phase 1 analyzed how discovered 
 
 | Priority | Finding(s) | Action Item | Target File(s) | Effort |
 | :---: | :---: | :--- | :--- | :---: |
-| **P1 (Immediate)** | `PT-05`, `PT-06` | Remove `user.totp_secret` and `current_totp` display from `verify_2fa.html` and stop passing `current_totp` from `auth.py`. | `templates/auth/verify_2fa.html`, `blueprints/auth.py` | Low (<15m) |
-| **P1 (Immediate)** | `PT-05`, `PT-06` | Gate `/auth/outbox` behind `ENABLE_DEMO_OUTBOX=false` default (404 when disabled) or require `admin_required`. | `blueprints/auth.py`, `config.py` | Low (<15m) |
-| **P1 (Immediate)** | `PT-05` | Check active `user.otp_locked_until` inside `POST /auth/login` before resetting OTP attempts or issuing a new code. | `blueprints/auth.py` | Low (<15m) |
-| **P2 (High)** | `PT-13`, `PT-14` | Enforce per-user `user.allowed_region` in `check_context_access_policy()`, invoke it on `/auth/passkey/verify`, add role-aware business-hours option for admins, and integrate MaxMind GeoLite2 for production. | `utils.py`, `blueprints/auth.py`, `config.py` | Medium |
-| **P2 (High)** | `PT-07`, `PT-08` | Flag missing `keystroke_intervals` as untrusted telemetry, trigger security alert emails on bot/imposter anomalies, and escalate verification. | `utils.py`, `blueprints/auth.py` | Medium |
-| **P3 (Low / Hardening)** | `PT-17`, `PT-19`, `PT-20`, `PT-23` | Return constant synthetic challenge on `/auth/passkey/challenge` (prevent username enumeration); enforce `total_usage_limit > 0`, controller string max-lengths, `image_url` scheme check, and `SecurityAuditLog` entries in `admin.py`. | `blueprints/auth.py`, `blueprints/admin.py` | Low (<30m) |
-| **P3 (Low / Deployment)** | `PT-02`, `PT-06`, `PT-11`, `PT-12` | Switch `DATABASE_URL` to PostgreSQL in Docker for true `FOR UPDATE` row locking; validate `user_agent_hash` in `load_logged_in_user()`; wire Passkey UI button on `login.html`; externalize `seed.py` default passwords. | `config.py`, `utils.py`, `templates/auth/login.html`, `seed.py` | Medium |
+| **P1 (Immediate — Closes ALL 3 Highs)** | `PT-05`, `PT-06`, `PT-33` | Remove `user.totp_secret` and `current_totp` display from `verify_2fa.html` (and stop passing `current_totp` from `auth.py`); gate `GET /auth/outbox` behind `ENABLE_DEMO_OUTBOX=false` (return `404` by default). | `templates/auth/verify_2fa.html`, `blueprints/auth.py`, `config.py` | Low (<20m) |
+| **P1 (Immediate)** | `PT-05`, `PT-36` | Check active `user.otp_locked_until` inside `POST /auth/login` before resetting OTP attempts or issuing a fresh OTP. | `blueprints/auth.py` | Low (<10m) |
+| **P2 (High — Closes ALL 3 Mediums)** | `PT-36` | Replace in-memory `_RATE_LIMIT_STORE` with Redis-backed `Flask-Limiter` for multi-worker Docker deployments (and add expired-key pruning for single-process mode). | `utils.py`, `requirements.txt`, Docker Compose | Medium |
+| **P2 (High)** | `PT-13`, `PT-14` | Enforce per-user `user.allowed_region` in `check_context_access_policy()`, call it inside `/auth/passkey/verify`, add admin off-hours policy, and integrate MaxMind GeoLite2 for production. | `utils.py`, `blueprints/auth.py`, `config.py` | Medium |
+| **P2 (High)** | `PT-07`, `PT-08` | Flag omitted `keystroke_intervals` as untrusted telemetry, trigger security alert emails on bot/imposter anomalies, and escalate verification. | `utils.py`, `blueprints/auth.py` | Medium |
+| **P3 (Low — Code Hardening)** | `PT-17`, `PT-19`, `PT-20`, `PT-23`, `PT-30` | Return constant synthetic challenge on `/auth/passkey/challenge`; enforce `total_usage_limit > 0`, controller string max-lengths, `image_url` scheme check, and `SecurityAuditLog` entries in `admin.py`; move inline `onclick` in `admin/dashboard.html` to external static JS and add `object-src 'none'` to CSP. | `blueprints/auth.py`, `blueprints/admin.py`, `templates/admin/dashboard.html`, `__init__.py` | Low (<45m) |
+| **P3 (Low — Production / DevOps)** | `PT-02`, `PT-06`, `PT-11`, `PT-12`, `PT-29`, `PT-39` | Deploy with **PostgreSQL** (`FOR UPDATE` row locks), **HTTPS/TLS** with `SESSION_COOKIE_SECURE=true`, fail-safe `debug=False` default in `run.py` under Gunicorn, `user_agent_hash` verification in `load_logged_in_user()`, Passkey UI button on `login.html`, and env-driven seed passwords. | `config.py`, `run.py`, `utils.py`, `seed.py`, `templates/auth/login.html` | Medium |
 
 ---
 
 ## 19. Retesting & Verification Results
 
-- **Phase 1 Verification Run (2026-12-20):** 8 controls confirmed mitigated (`PT-01..04`, `PT-09..12`); 5 residual gaps opened (`PT-05..08`, `PT-13`).
-- **Phase 2 Verification Run (2026-12-20):** **12 of 13 controls confirmed mitigated** (`PT-15..26`); 1 partial mitigation (`PT-14` off-hours default/passkey parity) plus 4 low-severity hardening observations (`PT-17`, `PT-19`, `PT-20`, `PT-23`) logged for Blue Team follow-up.
-- **Pending Follow-Up:** Once Blue Team patches open findings across Phases 1–3, full regression retesting will be recorded in the final v3.0 verification table.
+- **Phase 1 Run (2026-12-20 — `PT-01..PT-13`):** `8` controls verified mitigated (`PT-01..04`, `PT-09..12`); `5` partial mitigations / residual gaps documented (`PT-05..08`, `PT-13`).
+- **Phase 2 Run (2026-12-20 — `PT-14..PT-26`):** `12` controls verified mitigated (`PT-15..26`); `1` partial mitigation (`PT-14`) and `4` low-severity code hardening items (`PT-17`, `PT-19`, `PT-20`, `PT-23`) documented.
+- **Phase 3 Run (2026-12-20 — `PT-27..PT-39`):** `10` controls verified mitigated (`PT-27`, `PT-28`, `PT-30`, `PT-31`, `PT-32`, `PT-34`, `PT-35`, `PT-37`, `PT-38`, `PT-39`); `3` partial mitigations documented (`PT-29` `SESSION_COOKIE_SECURE` dev default, `PT-33` demo outbox/verify-2fa exposure linked to `PT-05`, `PT-36` in-memory single-worker rate-limit store).
+- **Retest Readiness:** Once the Blue Team applies the P1/P2 patches in Section 18, re-running `phase1_audit_runner.py`, `phase2_audit_runner.py`, and `phase3_audit_runner.py` provides automated regression proof for 100% of findings.
 
 ---
 
-## 20. Final Security Assessment & Conclusion (Phases 1 & 2)
+## 20. Final Security Assessment & Conclusion
 
-Through **Phase 2 (26 / 39 categories assessed — 66.7% total scope)**, **SecureShop** demonstrates high maturity across business logic, cryptographic Passkey verification, single-use/monotonic OTP replay prevention, cross-user resource isolation (IDOR), dual-use endpoint separation, uniform admin RBAC, and multi-step authentication state-machine enforcement. Every single business-logic attack vector evaluated in Phase 2 (`3.1–3.9`) and every cryptographic/replay vector (`2.10–2.12`) was successfully blocked by built-in application controls.
+This three-phase security assessment completed **100% evaluation of all 39 threat categories** in [Vulnerabilities.md](Vulnerabilities.md) against the hardened **SecureShop** application.
 
-No new Critical or High findings emerged in Phase 2. Addressing the **P1** MFA demo-exposure and lockout-reset items from Phase 1 (`PT-05`/`PT-06`), followed by **P2** contextual/behavioral enforcement (`PT-07`, `PT-13`, `PT-14`) and **P3** admin validation polish (`PT-19`, `PT-20`, `PT-23`), will bring all 26 evaluated areas to production-grade compliance.
-
-**Next Milestone:** Proceed to **Phase 3 (v3.0 — Final Release)** covering the remaining **13 vulnerabilities (`27–39`: `3.10–3.11` and `4.1–4.11` in `Vulnerabilities.md`)**.
+### Final Verdict
+- **Zero Critical Vulnerabilities** exist anywhere in SecureShop.
+- **30 of 39 categories (`76.9%`) are fully mitigated** through cleanly architected, server-side application controls (`SR-1` through `SR-8`), including complete defense against SQLi, XSS, CSRF, Directory Traversal, Open Redirects, Encryption Oracles, Price Tampering, Alternating Coupon Stacking, Infinite Money Loops, Checkout Workflow Bypass, Email Truncation Escalation, Dual-Use Endpoint ATO, IDOR, Ed25519 Signature Tampering, OTP/TOTP Replay, Behavioral Profile Poisoning, and Verbose 500 Stack-Trace Leakage.
+- **All 3 High-severity residual findings (`PT-05`, `PT-06`, `PT-33`) stem from a single, intentional local-laboratory convenience pattern** (rendering TOTP helpers in `verify_2fa.html` and leaving `/auth/outbox` unauthenticated) alongside one lockout-reset edge case (`auth.py:286-287`). Gating those lab helpers behind an off-by-default environment variable and preserving `otp_locked_until` across Step-1 retries immediately reduces SecureShop's High-severity risk count to **zero**.
+- Completing the **P2** items (Redis-backed rate limiting, per-user region enforcement + GeoIP2, missing-telemetry alerting) and **P3** containerization settings (PostgreSQL, HTTPS + `SESSION_COOKIE_SECURE=true`, Gunicorn with `debug=False`) will render **SecureShop** ready for secure containerized deployment.
 
 ---
 
@@ -1453,6 +1925,47 @@ No new Critical or High findings emerged in Phase 2. Addressing the **P1** MFA d
 }
 ```
 
+### Appendix A.3: Phase 3 Verification Run Output (Observed Telemetry & Status Codes)
+
+```json
+{
+  "PT-27": { "has_refund_route": false, "has_giftcard_auto_credit_product": false, "max_cumulative_discount_percent": 50 },
+  "PT-28": { "oracle_endpoint_status": 404, "forged_stay_logged_in_admin_status": 302, "session_cookie_httponly": true },
+  "PT-29": {
+    "hsts_header": "max-age=31536000; includeSubDomains",
+    "cache_control_auth": "no-store, no-cache, must-revalidate, private",
+    "session_cookie_httponly": true, "session_cookie_samesite": "Lax", "default_session_cookie_secure_env": false
+  },
+  "PT-30": {
+    "raw_html_unescaped_in_catalogue": false, "html_properly_escaped_in_catalogue": true,
+    "templates_using_safe_filter": [], "RESIDUAL_templates_with_inline_onclick": ["admin\\dashboard.html"],
+    "csp_script_src_strict": true
+  },
+  "PT-31": { "raw_sql_execute_files": [], "special_chars_search_status": 200, "no_sql_error_in_response": true },
+  "PT-32": { "safe_resolve_path_all_blocked": true, "missing_datasheet_status": 404, "encoded_parent_route_status": 404 },
+  "PT-33": {
+    "server_header_present": false, "x_powered_by_present": false,
+    "hardcoded_admin_pw_in_home": false, "hardcoded_admin_pw_in_login": false,
+    "backup_route_status": 404, "debug_vars_route_status": 404
+  },
+  "PT-34": { "all_redirect_checks_passed": true, "open_redirect_route_status": 404 },
+  "PT-35": { "short_password_rejected_status": 400, "short_username_rejected_status": 400 },
+  "PT-36": { "global_rate_limit_6_reqs_statuses": [200, 200, 200, 200, 200, 429], "rate_limit_triggered_429": true },
+  "PT-37": {
+    "x_original_url_anon_status": 302, "admin_override_cookie_status": 302,
+    "get_logout_method_status": 405, "post_without_csrf_status": 400, "hidden_admin_console_status": 404
+  },
+  "PT-38": {
+    "robots_txt_body": "User-agent: *\nAllow: /", "healthz_body": {"status": "ok"},
+    "all_common_sensitive_paths_404": true
+  },
+  "PT-39": {
+    "page_zero_status": 200, "page_neg_status": 200, "page_alpha_status": 200, "bad_price_status": 200,
+    "error_500_status": 500, "error_500_leaks_traceback_or_msg": false, "max_content_length_bytes": 2097152
+  }
+}
+```
+
 ### Appendix B: Verified Security Response Headers (`GET /auth/login`)
 
 ```http
@@ -1483,6 +1996,10 @@ Pragma: no-cache
 | **PT-19** *(Admin neg limit)* | `CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:N/I:L/A:N` | `2.7` | Low |
 | **PT-20** *(Admin audit/URL scheme)* | `CVSS:3.1/AV:N/AC:L/PR:H/UI:R/S:U/C:N/I:L/A:N` | `2.4` | Low |
 | **PT-23** *(Admin max-lengths)* | `CVSS:3.1/AV:N/AC:L/PR:H/UI:N/S:U/C:N/I:N/A:L` | `2.4` | Low |
+| **PT-33** *(Demo outbox/2FA leak via PT-05)* | `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N` | `7.5` | High |
+| **PT-36** *(In-memory rate limit / lockout reset)* | `CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N` | `5.3` | Medium |
+| **PT-29** *(`SESSION_COOKIE_SECURE` dev default)* | `CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N` | `3.7` | Low |
+| **PT-39** *(`run.py` dev debug default)* | `CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N` | `2.6` | Low |
 
 ### Appendix D: Glossary & Technical Terminology
 - **ACID:** Atomicity, Consistency, Isolation, Durability — database transaction properties protecting balance deductions from race conditions.
