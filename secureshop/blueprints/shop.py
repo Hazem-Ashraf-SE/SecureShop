@@ -27,7 +27,12 @@ def catalogue():
     min_price_str = (request.args.get("min_price") or "").strip()
     max_price_str = (request.args.get("max_price") or "").strip()
     in_stock_only = request.args.get("in_stock") == "1"
-    page = max(1, request.args.get("page", 1, type=int) or 1)
+    # Bound page on BOTH ends: the lower bound blocks page<=0, and the upper bound
+    # (Lab 4.11) prevents an oversized OFFSET from overflowing SQLite's 64-bit INTEGER
+    # range, which otherwise raised an unhandled OverflowError -> HTTP 500 on
+    # requests like `/?page=99999999999999999999`.
+    MAX_PAGE = 100_000
+    page = max(1, min(request.args.get("page", 1, type=int) or 1, MAX_PAGE))
     per_page = 6
 
     query = Product.query
