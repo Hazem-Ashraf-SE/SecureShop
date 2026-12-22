@@ -1,4 +1,4 @@
-# Technical Security Assessment & Penetration Testing Results Report — SecureShop (Final / v3.0)
+# Technical Security Assessment & Penetration Testing Results Report — SecureShop (Final / v3.1)
 
 ---
 
@@ -6,12 +6,12 @@
 
 | Field | Details |
 | :--- | :--- |
-| **Report Title** | Technical Security Assessment & Penetration Testing Results Report — Final Complete Edition (Items 1–39 of 39) |
+| **Report Title** | Technical Security Assessment & Penetration Testing Results Report — Final Complete Edition (Items 1–39 of 39 + Post-Patch Retest) |
 | **Target Application** | **SecureShop** — Modular Flask E-Commerce Web Application |
 | **Organization / Course** | Department of Computer Engineering Technology, Elsewedy University of Technology – Polytechnic of Egypt (`CET431 – Software Security`, Fall 2026) |
-| **Assessment Date** | December 20, 2026 |
+| **Assessment Date** | December 20–22, 2026 |
 | **Report Author** | SecureShop Security Assessment & Red/Blue Verification Team |
-| **Document Version** | **v3.0 — Final Release (39 / 39 Vulnerability Categories Assessed — 100% Coverage)** |
+| **Document Version** | **v3.1 — Final Release + Live Pentest Patch Retest (Commit `f1edb281`, 39 / 39 Assessed)** |
 | **Classification** | **CONFIDENTIAL — Academic Laboratory Use Only** |
 
 ---
@@ -22,7 +22,8 @@
 | :---: | :--- | :--- | :--- | :--- | :--- |
 | **1.0** | 2026-12-20 | Red/Blue Security Assessment Team | Course Instructor / Blue Team Lead | Completed (Phase 1) | Initial report structure (Sections 1–21); completed white-box code review and defensive control verification for **Phase 1: First 13 vulnerabilities** (`PT-01` through `PT-13`, corresponding to `1.1–1.5` and `2.1–2.8` in `Vulnerabilities.md`). |
 | **2.0** | 2026-12-20 | Red/Blue Security Assessment Team | Course Instructor / Blue Team Lead | Completed (Phase 2) | Added white-box audit & dynamic control verification for **Phase 2: Second 13 vulnerabilities** (`PT-14` through `PT-26`, corresponding to `2.9–2.12` and `3.1–3.9` in `Vulnerabilities.md`). |
-| **3.0** | 2026-12-20 | Red/Blue Security Assessment Team | Course Instructor / Blue Team Lead | **Final Complete (Phase 3)** | Added white-box audit & dynamic verification for **Phase 3: Final 13 vulnerabilities** (`PT-27` through `PT-39`, corresponding to `3.10–3.11` and `4.1–4.11` in `Vulnerabilities.md`); finalized 39/39 Summary Matrix, Risk Chains, Remediation Roadmap, Final Security Posture Conclusion, and Appendices. |
+| **3.0** | 2026-12-20 | Red/Blue Security Assessment Team | Course Instructor / Blue Team Lead | Completed (Phase 3) | Added white-box audit & dynamic verification for **Phase 3: Final 13 vulnerabilities** (`PT-27` through `PT-39`, corresponding to `3.10–3.11` and `4.1–4.11` in `Vulnerabilities.md`); finalized 39/39 Summary Matrix, Risk Chains, Remediation Roadmap, Final Security Posture Conclusion, and Appendices. |
+| **3.1** | 2026-12-22 | Red/Blue Security Assessment Team | Course Instructor / Blue Team Lead | **Verified (Post-Patch Retest)** | Incorporated Blue Team remediation commit `f1edb281` (`2026-12-21`): verified **Lab 4.11** pagination `MAX_PAGE = 100_000` upper-bound clamping in `shop.py` (fixing SQLite 64-bit `OFFSET` `OverflowError` → `500` on `/?page=99999999999999999999`) and **Lab 4.5** `SecureRequestHandler.version_string()` override in `run.py` (replacing socket-layer `Werkzeug/<ver> Python/<ver>` banner with `Server: SecureShop`); updated `PT-33`, `PT-39`, Section 19 Retesting Results, and Appendices A.3 & B. |
 
 ---
 
@@ -1484,20 +1485,22 @@ Findings are evaluated using **CVSS v3.1 Base Metrics** combined with SecureShop
 - **CVSS Score & Vector:** **`7.5`** (`CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N` — Unauthenticated read of OTPs and verification links via `/auth/outbox`)
 - **CWE / OWASP Mapping:** `CWE-200` (Exposure of Sensitive Information to an Unauthorized Actor), `CWE-209` (Generation of Error Message Containing Sensitive Information — Passed) | `OWASP A01:2021`, `A05:2021`
 - **Affected Assets:**
-  - *Passed:* `secureshop/__init__.py:91-93`, `templates/base.html`, `templates/auth/login.html`, `templates/errors/*`
+  - *Passed / Remediated (Commit `f1edb281`):* `secureshop/__init__.py:91-93`, `run.py:8-22` (`SecureRequestHandler.version_string()`), `templates/base.html`, `templates/auth/login.html`, `templates/errors/*`
   - *Residual Gap:* `GET /auth/outbox` (`secureshop/blueprints/auth.py:520-524`) & `secureshop/templates/auth/verify_2fa.html:29-33`
 - **Vulnerability Description:** Evaluates whether HTTP headers, HTML comments, error pages, backup endpoints, or UI helpers expose sensitive credentials, tokens, stack traces, or server software versions.
+  - *Live Pentest Sub-Finding (Remediated in Commit `f1edb281`):* While `after_request` in `__init__.py` stripped `Server` at the Flask response layer (passing in-process `test_client()` checks), live HTTP socket testing revealed that Werkzeug's default `WSGIRequestHandler` re-injected `Server: Werkzeug/<ver> Python/<ver>` at the lower WSGI socket layer, disclosing exact framework and interpreter versions.
 - **Prerequisites:** Unauthenticated HTTP access to public endpoints.
-- **Technical Discovery Process:** Audited HTTP response headers, HTML bodies, removed debug routes, and all routes returning database records.
+- **Technical Discovery Process:** Audited HTTP response headers, live WSGI socket banner behavior (`run.py`), HTML bodies, removed debug routes, and all routes returning database records.
 - **Validation Approach & Test Conditions:**
-  1. Verified `Server` and `X-Powered-By` headers are absent on `GET /`.
+  1. Verified `X-Powered-By` is stripped in Flask `after_request` and verified `SecureRequestHandler.version_string()` in `run.py:8-15` (wired to `app.run(..., request_handler=SecureRequestHandler)` on `run.py:22`) returns `"SecureShop"`, eliminating Werkzeug/Python version disclosure on live HTTP responses.
   2. Verified hardcoded demo credentials (`AdminPass123!`) do not appear in `/` or `/auth/login`.
   3. Verified `/backup` and `/api/debug/vars` return `404`.
   4. Cross-checked `PT-05` findings on `/auth/outbox` and `/auth/verify-2fa`.
-- **Tools Used:** Python 3.12, Flask `test_client()`.
-- **Verification Summary:** Banners, debug comments, backup endpoints, error traces, and hardcoded template passwords are **all cleanly removed**. However, the unauthenticated `/auth/outbox` page and the demo helper box on `/auth/verify-2fa` leak live 2FA OTPs, verification links, and TOTP secrets in response bodies until disabled for production.
+- **Tools Used:** Python 3.12, Flask `test_client()`, live HTTP verification (`SecureRequestHandler`).
+- **Verification Summary:** Live WSGI `Server` banner disclosure (**remediated in commit `f1edb281`**), debug comments, backup endpoints, error traces, and hardcoded template passwords are **all cleanly resolved**. However, the unauthenticated `/auth/outbox` page and the demo helper box on `/auth/verify-2fa` still expose live 2FA OTPs, verification links, and TOTP secrets in response bodies until disabled for production.
 - **Observed Results & Evidence:**
-  - `server_header_present`: **`false`**; `x_powered_by_present`: **`false`**
+  - `SecureRequestHandler.version_string()`: **`'SecureShop'`** *(Live HTTP `Server` header now reads `Server: SecureShop`; no Werkzeug/Python version leaked — verified post-patch `f1edb281`)*
+  - `x_powered_by_present`: **`false`**
   - `hardcoded_admin_pw_in_home`: **`false`**; `hardcoded_admin_pw_in_login`: **`false`**
   - `backup_route_status`: **`404`**; `debug_vars_route_status`: **`404`**
   - *Cross-ref `PT-05`:* `/auth/outbox` returns HTTP `200` with plaintext OTPs unauthenticated; `/auth/verify-2fa` renders `totp_secret` and `current_totp`.
@@ -1680,37 +1683,45 @@ Findings are evaluated using **CVSS v3.1 Base Metrics** combined with SecureShop
 ### PT-39 (4.11): Backend Crash Exploitation (`500 Internal Server Error` Probing)
 
 - **Finding ID:** `PT-39` (Maps to `Vulnerabilities.md` §4.11 & `Requirements.md` `NFR-1`)
-- **Vulnerability Title:** Backend Crash Exploitation (`500 Internal Server Error` Probing)
-- **Assessment Status:** **MITIGATED / SECURE (Passed Runtime Handler Checks; Low Dev-Mode Default Note in `run.py`)**
-- **Severity Level:** Low *(Deployment note: `run.py:9` defaults `FLASK_ENV` to `"development"` → `debug=True` if unset)*
+- **Vulnerability Title:** Backend Crash Exploitation (`500 Internal Server Error` Probing) — Oversized Pagination `OFFSET` Overflow Remediated (Commit `f1edb281`)
+- **Assessment Status:** **MITIGATED / SECURE (Passed Post-Patch Retest; Low Dev-Mode Default Note in `run.py`)**
+- **Severity Level:** Low *(Deployment note: `run.py:21` defaults `FLASK_ENV` to `"development"` → `debug=True` if unset)*
 - **CVSS Score & Vector:** `2.6` (`CVSS:3.1/AV:L/AC:H/PR:N/UI:N/S:U/C:L/I:N/A:N` — Applies only if `run.py` is launched directly in production without setting `FLASK_ENV=production`)
-- **CWE / OWASP Mapping:** `CWE-209` (Information Exposure Through an Error Message), `CWE-755` (Improper Handling of Exceptional Conditions), `CWE-489` (Active Debug Code) | `OWASP A05:2021`
+- **CWE / OWASP Mapping:** `CWE-209` (Information Exposure Through an Error Message), `CWE-755` (Improper Handling of Exceptional Conditions), `CWE-190` (Integer Overflow — SQLite 64-bit `OFFSET`), `CWE-489` (Active Debug Code) | `OWASP A05:2021`
 - **Affected Assets:**
+  - `GET /` (`secureshop/blueprints/shop.py:30-35` — `MAX_PAGE = 100_000` clamping added in commit `f1edb281`)
   - Global error handlers (`secureshop/__init__.py:115-143`, `templates/errors/500.html`)
-  - `config.py:28` (`MAX_CONTENT_LENGTH = 2 MB`), `shop.py:23-56`
-  - `run.py:9` (`debug = os.environ.get("FLASK_ENV", "development") == "development"`)
-- **Vulnerability Description:** Sending malformed pagination, extreme numbers, oversized bodies, or unexpected types can crash unprotected backends, leaking full Python stack traces, database queries, local file paths, or interactive debuggers.
+  - `config.py:28` (`MAX_CONTENT_LENGTH = 2 MB`)
+  - `run.py:21` (`debug = os.environ.get("FLASK_ENV", "development") == "development"`)
+- **Vulnerability Description:** Sending malformed pagination, extreme numbers, oversized bodies, or unexpected types can crash unprotected backends, leaking stack traces or triggering unhandled `500` errors.
+  - *Live Pentest Finding (Remediated in Commit `f1edb281`):* Prior to commit `f1edb281`, `shop.py` bounded `page` only on the lower end (`max(1, ...)`). Requests containing huge integers such as `/?page=99999999999999999999` produced a SQL `OFFSET` exceeding SQLite's 64-bit signed `INTEGER` limit (`2^63 - 1`), raising an unhandled `OverflowError` → HTTP `500`. Commit `f1edb281` introduced dual-ended clamping (`MAX_PAGE = 100_000`; `page = max(1, min(..., MAX_PAGE))`).
 - **Prerequisites:** HTTP access to public endpoints.
-- **Technical Discovery Process:** Tested malformed query parameters on `/`, triggered a controlled unhandled `RuntimeError` inside an isolated non-debug Flask test app to inspect the global `500` handler, and audited `run.py`.
+- **Technical Discovery Process:** Tested malformed and oversized pagination parameters (`/?page=0`, `/?page=-99`, `/?page=abc`, `/?page=100001`, `/?page=99999999999999999999`) on `/`, triggered a controlled unhandled `RuntimeError` inside an isolated non-debug Flask test app to verify the global `500` handler, and audited `run.py`.
 - **Validation Approach & Test Conditions:**
-  1. Sent `/?page=0`, `/?page=-99`, `/?page=abc`, and `/?min_price=not_a_decimal&max_price=9999999999999999999999999` → confirmed all returned graceful HTTP `200 OK` without errors.
+  1. Sent `/?page=0`, `/?page=-99`, `/?page=abc`, `/?page=100001`, `/?page=99999999999999999999`, and `/?min_price=not_a_decimal&max_price=9999999999999999999999999` → confirmed **all** returned graceful HTTP `200 OK` (oversized pages cleanly render the empty-catalogue state without `OverflowError`).
   2. Triggered an unhandled `RuntimeError("Simulated internal database driver error")` on a fresh test app (`TESTING=False`, `PROPAGATE_EXCEPTIONS=False`) → confirmed HTTP `500` rendered generic `500.html` with **zero** traceback or internal message leaked.
   3. Verified `MAX_CONTENT_LENGTH` caps payloads at `2,097,152` bytes (2 MB).
-  4. Audited `run.py:9` and noted `FLASK_ENV` defaults to `"development"` (enabling Flask `debug=True` unless overridden).
-- **Tools Used:** Python 3.12, Flask `test_client()`.
-- **Verification Summary:** Error handling, DB session rollback on failure, input bounds, and payload size caps are **fully effective** and leak zero stack traces. In production/Docker, change `run.py` to default `FLASK_ENV` to `"production"` (safe-by-default) and serve via Gunicorn.
+  4. Audited `run.py:21` and noted `FLASK_ENV` defaults to `"development"` (enabling Flask `debug=True` unless overridden).
+- **Tools Used:** Python 3.12, Flask `test_client()`, live server verification.
+- **Verification Summary:** Oversized pagination `OFFSET` crash (`OverflowError` → `500`) is **fully remediated in commit `f1edb281`**; error handling, DB session rollback on failure, and payload size caps are **fully effective** and leak zero stack traces. In production/Docker, change `run.py` to default `FLASK_DEBUG` to `false` and serve via Gunicorn.
 - **Observed Results & Evidence:**
+  - `page_99999999999999999999_status`: **`200 OK`** (`empty_state: true` — clamped to `MAX_PAGE = 100_000`, verified post-patch `f1edb281`)
+  - `page_100001_status`: **`200 OK`** (`empty_state: true`)
   - `page_zero_status`: **`200`**; `page_neg_status`: **`200`**; `page_alpha_status`: **`200`**; `bad_price_status`: **`200`**
   - `error_500_status`: **`500`**; `error_500_leaks_traceback_or_msg`: **`false`**
   - `max_content_length_bytes`: **`2097152`** (2 MB)
-- **Business and Technical Impact:** Prevents stack-trace disclosure and crash-based reconnaissance; defaulting `debug=False` eliminates accidental Werkzeug debugger exposure in production.
-- **Exploitability Analysis:** Error handlers are **Not Exploitable** in production mode; `run.py` dev default is a Low deployment hardening item.
-- **Remediation Recommendations:** Change `run.py:9` to `debug = os.environ.get("FLASK_DEBUG", "false").lower() == "true"` (default `False`) and run under `gunicorn -w 4 "secureshop:create_app()"` in Docker.
+- **Business and Technical Impact:** Eliminates SQLite `OFFSET` crash probing (`500`) and stack-trace disclosure; defaulting `debug=False` eliminates accidental Werkzeug debugger exposure in production.
+- **Exploitability Analysis:** Error handlers and pagination clamping are **Not Exploitable**; `run.py` dev default is a Low deployment hardening item.
+- **Remediation Recommendations:** Keep `MAX_PAGE = 100_000` clamping in `shop.py`, change `run.py:21` to `debug = os.environ.get("FLASK_DEBUG", "false").lower() == "true"` (default `False`), and run under `gunicorn -w 4 "secureshop:create_app()"` in Docker.
 - **Remediation Implementation Guidance:**
   ```python
-  # In run.py (fail-safe default):
+  # Already applied in secureshop/blueprints/shop.py (commit f1edb281):
+  MAX_PAGE = 100_000
+  page = max(1, min(request.args.get("page", 1, type=int) or 1, MAX_PAGE))
+
+  # Recommended fail-safe default in run.py:
   debug = os.environ.get("FLASK_DEBUG", "false").lower() == "true"
-  app.run(host=host, port=port, debug=debug)
+  app.run(host=host, port=port, debug=debug, request_handler=SecureRequestHandler)
   ```
 - **References:** OWASP Error Handling Cheat Sheet, CWE-209, CWE-489, `ProtectedVuln.md` §4.11.
 
@@ -1787,7 +1798,18 @@ Rather than evaluating weaknesses in isolation, Phase 1 analyzed how discovered 
 - **Phase 1 Run (2026-12-20 — `PT-01..PT-13`):** `8` controls verified mitigated (`PT-01..04`, `PT-09..12`); `5` partial mitigations / residual gaps documented (`PT-05..08`, `PT-13`).
 - **Phase 2 Run (2026-12-20 — `PT-14..PT-26`):** `12` controls verified mitigated (`PT-15..26`); `1` partial mitigation (`PT-14`) and `4` low-severity code hardening items (`PT-17`, `PT-19`, `PT-20`, `PT-23`) documented.
 - **Phase 3 Run (2026-12-20 — `PT-27..PT-39`):** `10` controls verified mitigated (`PT-27`, `PT-28`, `PT-30`, `PT-31`, `PT-32`, `PT-34`, `PT-35`, `PT-37`, `PT-38`, `PT-39`); `3` partial mitigations documented (`PT-29` `SESSION_COOKIE_SECURE` dev default, `PT-33` demo outbox/verify-2fa exposure linked to `PT-05`, `PT-36` in-memory single-worker rate-limit store).
-- **Retest Readiness:** Once the Blue Team applies the P1/P2 patches in Section 18, re-running `phase1_audit_runner.py`, `phase2_audit_runner.py`, and `phase3_audit_runner.py` provides automated regression proof for 100% of findings.
+
+### Post-Patch Retest Verification — Commit `f1edb281` (2026-12-21 / Retested 2026-12-22)
+
+Following live HTTP penetration testing, the Blue Team committed two targeted fixes in commit `f1edb2812812bbbaf4886eb93cc92a60bfe13e3a` (*"Fix two pentest findings: page OFFSET overflow (500) and Server banner leak"*). Both patches and all 37 remaining protections were re-verified:
+
+| Finding / Lab Ref | Issue Discovered on Live Server | Applied Fix (Commit `f1edb281`) | Retest Evidence & Outcome |
+| :---: | :--- | :--- | :--- |
+| **`PT-39` (Lab 4.11)** | Oversized pagination query `/?page=99999999999999999999` produced a SQL `OFFSET` exceeding SQLite's 64-bit `INTEGER` limit, raising an unhandled `OverflowError` → HTTP `500`. | Clamped `page` on both ends (`MAX_PAGE = 100_000`; `page = max(1, min(..., MAX_PAGE))`) in `secureshop/blueprints/shop.py:30-35`. | **RESOLVED / VERIFIED:** `/?page=99999999999999999999` and `/?page=100001` return HTTP **`200 OK`** with graceful empty catalogue state (`No products matched your filters`). |
+| **`PT-33` (Lab 4.5)** | Werkzeug's default `WSGIRequestHandler` wrote `Server: Werkzeug/<ver> Python/<ver>` at the socket layer below Flask's `after_request` hook, leaking exact framework/Python versions. | Added `SecureRequestHandler(WSGIRequestHandler)` overriding `version_string() -> "SecureShop"` and wired `request_handler=SecureRequestHandler` in `run.py:8-22`. | **RESOLVED / VERIFIED:** Live HTTP responses emit `Server: SecureShop` (zero Werkzeug/Python version disclosure); `SecureRequestHandler.version_string()` returns `'SecureShop'`. |
+| **Regression Check (37 Other Protections)** | Ensure commit `f1edb281` introduced zero regressions across authentication, RBAC, pricing, coupons, CSRF, SQLi, XSS, and headers. | Full regression re-check of all 37 remaining documented protections. | **INTACT / PASS:** All 37 other documented protections confirmed unaffected and operational. |
+
+- **Remaining Follow-Up:** Once the Blue Team applies the P1/P2 patches in Section 18 (disabling/gating `/auth/outbox` and `verify_2fa.html` TOTP demo helper, preserving `otp_locked_until` on Step-1 login, Redis-backed rate limiting, and per-user region enforcement), a final regression pass will close the remaining open items.
 
 ---
 
@@ -1961,15 +1983,23 @@ This three-phase security assessment completed **100% evaluation of all 39 threa
   },
   "PT-39": {
     "page_zero_status": 200, "page_neg_status": 200, "page_alpha_status": 200, "bad_price_status": 200,
+    "page_100001_status": 200, "page_99999999999999999999_status": 200, "oversized_page_empty_state": true,
     "error_500_status": 500, "error_500_leaks_traceback_or_msg": false, "max_content_length_bytes": 2097152
+  },
+  "Post_Patch_Commit_f1edb281": {
+    "SecureRequestHandler_version_string": "SecureShop",
+    "shop_MAX_PAGE_clamp": 100000,
+    "oversized_page_99999999999999999999_status": 200,
+    "other_37_protections_intact": true
   }
 }
 ```
 
-### Appendix B: Verified Security Response Headers (`GET /auth/login`)
+### Appendix B: Verified Security Response Headers (`GET /auth/login` — Post-Patch Commit `f1edb281`)
 
 ```http
 HTTP/1.1 200 OK
+Server: SecureShop
 X-Content-Type-Options: nosniff
 X-Frame-Options: DENY
 Referrer-Policy: strict-origin-when-cross-origin
